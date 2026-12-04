@@ -1,0 +1,61 @@
+# Rencana Teknis
+
+Dokumen ini merangkum arah teknis. Bagian yang bertanda **(pilihan)** belum final dan bisa diputuskan saat fase terkait dimulai.
+
+## Stack
+
+| Lapisan | Pilihan |
+|---|---|
+| Bahasa & framework | PHP 8.3+, Laravel 13 |
+| Frontend | Tailwind CSS + Vite. Antarmuka: Blade + Livewire + Alpine.js **atau** Inertia.js + Vue 3 **(pilihan)** |
+| Database | MySQL 8 (atau MariaDB) |
+| Cache, sesi, antrean | Database dulu, pindah ke Redis saat trafik naik |
+| Pencarian | Pencarian MySQL dulu; Meilisearch bila katalog besar **(pilihan)** |
+| Panel admin | Filament |
+| File desain | Disk `local` dulu, lalu S3 / Cloudflare R2 |
+| Pembayaran | Midtrans atau Xendit (VA, QRIS, e-wallet, kartu) **(pilihan)** |
+| Ongkir & resi | RajaOngkir atau Biteship **(pilihan)** |
+| Notifikasi | Email (SMTP/SES) dan WhatsApp (Fonnte, Wablas, atau Cloud API) **(pilihan)** |
+| Server | Ubuntu, Nginx, PHP-FPM; deploy dengan `deploy/deploy.sh` atau Forge/Ploi |
+| Pemantauan | Sentry untuk error, GitHub Actions untuk CI |
+
+Catatan SEO: halaman publik (beranda, daftar, detail produk) sebaiknya dirender di server (Blade atau SSR). Area akun, checkout, dan tracking aman sebagai SPA.
+
+## Alur akun otomatis saat checkout
+
+1. Pengguna mengisi data diri (nama, email, WhatsApp, kata sandi) dan alamat di halaman checkout.
+2. Saat "Buat Akun & Bayar" ditekan, server membuat `user` dan `order` dalam satu transaksi database.
+3. Bila email sudah terdaftar, pengguna diminta masuk dulu, bukan membuat akun ganda.
+4. Email verifikasi dan tautan lacak pesanan dikirim lewat antrean (queue).
+5. Webhook payment gateway mengubah status pembayaran, lalu menulis satu baris ke `order_status_logs`.
+
+## Rancangan tabel (awal)
+
+- `users`: akun pelanggan dan admin (peran lewat kolom atau paket permission)
+- `categories`, `products`
+- `product_variants`: kombinasi bahan × finishing × jumlah beserta harganya
+- `carts`, `cart_items`
+- `orders`: nomor pesanan, total, alamat pengiriman, kurir, metode bayar
+- `order_items`: salinan nama dan harga saat dipesan, `design_file_path`, catatan
+- `payments`: referensi gateway, status, waktu kedaluwarsa
+- `shipments`: kurir, nomor resi, estimasi tiba
+- `order_status_logs`: sumber riwayat di halaman tracking
+
+Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain disetujui → dicetak → dikirim → diterima.
+
+## Roadmap
+
+**Fase 1 — Katalog.** Migrasi dan seeder produk, halaman beranda, daftar (filter, urut, cari), detail dengan harga dinamis dan rekomendasi, keranjang. Ganti route pratinjau `/mockup` di `routes/web.php`.
+
+**Fase 2 — Checkout dan pembayaran.** Form checkout dengan validasi (pesan dalam bahasa Indonesia), pembuatan akun otomatis, upload dan validasi file desain (PDF, AI, PSD, JPG, maksimal 50 MB), integrasi payment gateway dan webhook, kedaluwarsa pembayaran 24 jam lewat scheduler.
+
+**Fase 3 — Pesanan dan pengiriman.** Halaman tracking dan riwayat pesanan, perhitungan ongkir, input resi, notifikasi email dan WhatsApp, invoice PDF.
+
+**Fase 4 — Admin dan penguatan.** Panel Filament (produk, pesanan, status produksi, persetujuan desain), laporan, cache dan indeks database, backup otomatis, pemantauan error.
+
+## Keputusan yang masih terbuka
+
+- Blade + Livewire atau Inertia + Vue untuk antarmuka.
+- Payment gateway (Midtrans atau Xendit) dan penyedia ongkir.
+- Apakah tim desain perlu fitur "minta bantuan desain" sebagai produk jasa tersendiri.
+- Pajak (PPN) dan format invoice.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E4FD8"/><stop offset="1" stop-color="#8FA6E8"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="#FFE6E6"/>
+<circle cx="150" cy="130" r="140" fill="#FFD3D3"/>
+<circle cx="690" cy="510" r="110" fill="#FFF1F1"/>
+<rect x="290" y="64" width="240" height="440" rx="4" fill="#0B1B4D" opacity=".14"/>
+<rect x="276" y="50" width="240" height="440" rx="4" fill="#0B1B4D"/>
+<rect x="292" y="66" width="208" height="408" fill="#FFFFFF"/>
+<rect x="292" y="66" width="208" height="270" fill="url(#sky)"/>
+<circle cx="396" cy="170" r="46" fill="#D92D2D"/>
+<polygon points="292,336 360,230 420,310 450,270 500,336" fill="#0B1B4D"/>
+<polygon points="292,336 330,290 372,336" fill="#14369B"/>
+<rect x="316" y="362" width="160" height="16" rx="8" fill="#0B1B4D"/>
+<rect x="316" y="390" width="120" height="9" rx="4.5" fill="#C9D6F5"/>
+<rect x="316" y="410" width="140" height="9" rx="4.5" fill="#C9D6F5"/>
+<rect x="316" y="436" width="64" height="18" rx="9" fill="#D92D2D"/>
+</svg>
