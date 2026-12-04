@@ -36,7 +36,7 @@ Buka `http://localhost:8000`. Selama Fase 0, halaman utama diarahkan ke `/mockup
 
 ## Mockup
 
-`design/mockup/cetakpro-mockup.html` adalah satu file mandiri, bisa dibuka langsung di browser tanpa server. Semua halaman (beranda, produk, detail, checkout, pembayaran, tracking) ada di dalamnya.
+`design/mockup/cetakpro-mockup.html` adalah satu file mandiri, bisa dibuka langsung di browser tanpa server. Semua halaman (beranda, produk, detail, keranjang, checkout, pembayaran, tracking) ada di dalamnya.
 
 Untuk mengubahnya, edit `design/mockup/template.html` atau SVG di `design/mockup/assets/`, lalu rakit ulang:
 

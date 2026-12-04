@@ -21,9 +21,23 @@ Dokumen ini merangkum arah teknis. Bagian yang bertanda **(pilihan)** belum fina
 
 Catatan SEO: halaman publik (beranda, daftar, detail produk) sebaiknya dirender di server (Blade atau SSR). Area akun, checkout, dan tracking aman sebagai SPA.
 
+## Keranjang dan urutan checkout
+
+**Keranjang.** Setiap produk punya kotak centang. Pengguna memilih produk yang mau dibeli sekarang; sisanya tetap tersimpan. Ada "Pilih semua" dan "Hapus yang dipilih". Ringkasan di keranjang hanya menghitung produk yang dicentang dan tombol Checkout nonaktif bila tidak ada yang dipilih. Di database ini berupa kolom `cart_items.is_selected` (boolean, bawaan `true`).
+
+**Checkout (satu halaman).** Urutan bagiannya:
+
+1. Produk yang dibeli (hanya yang dipilih; ada tautan "Ubah pilihan di keranjang")
+2. Pengiriman (alamat penerima dan kurir)
+3. Metode pembayaran
+4. Data pembeli dan akun
+5. Ringkasan biaya di bagian bawah: subtotal, diskon, ongkos kirim, biaya layanan, total, lalu tombol "Buat Akun & Bayar Sekarang"
+
+Setelah pesanan dibuat, hanya item yang dipilih yang dipindah ke `order_items`; item lain tetap di keranjang. Tombol "Beli Sekarang" di halaman produk memilih produk itu saja dan langsung membuka checkout.
+
 ## Alur akun otomatis saat checkout
 
-1. Pengguna mengisi data diri (nama, email, WhatsApp, kata sandi) dan alamat di halaman checkout.
+1. Pengguna mengisi alamat dan data pembeli (nama, email, WhatsApp, kata sandi) di halaman checkout.
 2. Saat "Buat Akun & Bayar" ditekan, server membuat `user` dan `order` dalam satu transaksi database.
 3. Bila email sudah terdaftar, pengguna diminta masuk dulu, bukan membuat akun ganda.
 4. Email verifikasi dan tautan lacak pesanan dikirim lewat antrean (queue).
@@ -34,7 +48,7 @@ Catatan SEO: halaman publik (beranda, daftar, detail produk) sebaiknya dirender 
 - `users`: akun pelanggan dan admin (peran lewat kolom atau paket permission)
 - `categories`, `products`
 - `product_variants`: kombinasi bahan × finishing × jumlah beserta harganya
-- `carts`, `cart_items`
+- `carts`, `cart_items` (termasuk `is_selected`)
 - `orders`: nomor pesanan, total, alamat pengiriman, kurir, metode bayar
 - `order_items`: salinan nama dan harga saat dipesan, `design_file_path`, catatan
 - `payments`: referensi gateway, status, waktu kedaluwarsa
@@ -45,7 +59,7 @@ Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain dise
 
 ## Roadmap
 
-**Fase 1 — Katalog.** Migrasi dan seeder produk, halaman beranda, daftar (filter, urut, cari), detail dengan harga dinamis dan rekomendasi, keranjang. Ganti route pratinjau `/mockup` di `routes/web.php`.
+**Fase 1 — Katalog.** Migrasi dan seeder produk, halaman beranda, daftar (filter, urut, cari), detail dengan harga dinamis dan rekomendasi, keranjang dengan pilihan produk. Ganti route pratinjau `/mockup` di `routes/web.php`.
 
 **Fase 2 — Checkout dan pembayaran.** Form checkout dengan validasi (pesan dalam bahasa Indonesia), pembuatan akun otomatis, upload dan validasi file desain (PDF, AI, PSD, JPG, maksimal 50 MB), integrasi payment gateway dan webhook, kedaluwarsa pembayaran 24 jam lewat scheduler.
 

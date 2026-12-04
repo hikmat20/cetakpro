@@ -168,6 +168,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-size:14.5
 .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14.5px}
 .tot span{font-size:15.5px;font-weight:600}.tot b{font-size:25px;font-weight:700;color:var(--blue)}
 .promo-r{display:flex;gap:6.5px}.promo-r input{flex:1;min-width:0}
+.co-one{max-width:820px;margin:0 auto}.co-one form{display:flex;flex-direction:column;gap:19px}
+.crow{display:flex;align-items:center;gap:13px;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:#fff}
+.crow.on{border-color:var(--blue);background:#F8FAFF}
+.crow>input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.crow img{flex:none;width:68px;height:68px;border-radius:12px;object-fit:cover;display:block}
+.crow .cinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.crow .cn{font-size:13.5px;font-weight:600}.crow .cn:hover{color:var(--blue)}
+.crow small{font-size:11.5px;color:var(--muted)}
+.crow .rm,.rm-all{border:0;background:none;color:#B42323;font-size:11.5px;font-weight:600;padding:2px 0;text-align:left;text-decoration:underline}
+.rm-all{font-size:12.5px;min-height:32px}
+.crow>strong{font-size:13.5px}
 .ok{color:#1B6B3A;font-size:11.5px;font-weight:600}
 .pay-top{background:var(--ink);color:#fff;border-radius:20px;padding:19px 22.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:13px 25.5px;margin-bottom:22.5px}
 .pay-top h1{font-size:clamp(21.5px,3vw,29px);font-weight:700}.pay-top p{font-size:13.5px;color:#C9D6F5;margin-top:4px}
@@ -211,6 +222,7 @@ footer{background:var(--ink);color:#C9D6F5}
 .copy{border-top:1px solid #26346B;padding:16px 19px 25.5px;font-size:12.5px}
 #toast{position:fixed;opacity:0;visibility:hidden;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:500;box-shadow:0 12px 32px rgba(11,27,77,.3);transition:transform .25s;z-index:300;display:flex;gap:11px;align-items:center;max-width:calc(100vw - 32px)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}#toast a{color:#9DB3F0;font-weight:600;text-decoration:underline}
+@media(max-width:480px){.crow img{width:56px;height:56px}.crow{gap:10px;padding:10px 11px}}
 @media(max-width:720px){
 .wrap{padding:0 13px}.menu-btn{display:flex}.nav{display:none;width:100%;flex-direction:column;gap:0;padding:0 0 8px}.nav.open{display:flex}.nav a{padding:9.5px 4px;border-bottom:1px solid var(--line)}.mob-only{display:block}
 .search{order:3;flex-basis:100%;max-width:none}.lnk{display:none}.acct span.nm{display:none}.acct{padding:6px}.acct.guest{padding:8px 11px}
@@ -231,8 +243,8 @@ footer{background:var(--ink);color:#C9D6F5}
 <form class="search" id="hsearch" role="search"><label class="sr" for="hq">Cari produk cetak</label><input id="hq" type="search" placeholder="Cari kartu nama, banner, stiker…" autocomplete="off"><button class="sbtn" aria-label="Cari"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form>
 <div class="acts">
 <a class="lnk" href="#/tracking" data-r="tracking">Lacak Pesanan</a>
-<a class="acct guest" id="acct" href="#/checkout"></a>
-<a class="cartb" href="#/checkout" aria-label="Keranjang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span id="cbadge">0</span></a>
+<a class="acct guest" id="acct" href="#/tracking"></a>
+<a class="cartb" href="#/keranjang" aria-label="Keranjang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span id="cbadge">0</span></a>
 <button class="menu-btn" id="mbtn" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 </div>
@@ -318,7 +330,7 @@ function sampleOrder(){
 }
 var state=null;
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!state||!state.orders){state={cart:[{pid:'kartu-nama',mat:0,fin:0,qty:0},{pid:'stiker-vinyl',mat:0,fin:0,qty:0}],user:null,orders:[],last:null}}
+if(!state||!state.orders){state={cart:[{pid:'kartu-nama',mat:0,fin:0,qty:0},{pid:'stiker-vinyl',mat:0,fin:0,qty:0},{pid:'kaos-dtf',mat:0,fin:0,qty:0,sel:false}],user:null,orders:[],last:null}}
 if(!state.orders.some(function(o){return o.id==='CP-2610-0184'}))state.orders.push(sampleOrder());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function orderById(id){for(var i=0;i<state.orders.length;i++)if(state.orders[i].id===id)return state.orders[i];return null}
@@ -334,12 +346,12 @@ function header(){
  $('#cbadge').textContent=state.cart.length;
  var a=$('#acct');
  if(state.user){a.className='acct';a.href='#/tracking';a.innerHTML='<span class="avatar">'+esc(state.user.nama.charAt(0).toUpperCase())+'</span><span class="nm">'+esc(state.user.nama.split(' ')[0])+'</span>'}
- else{a.className='acct guest';a.href='#/checkout';a.innerHTML=ICON.user+'<span class="nm">Masuk</span>'}
+ else{a.className='acct guest';a.href='#/tracking';a.innerHTML=ICON.user+'<span class="nm">Masuk</span>'}
 }
 function pcard(p){return '<article class="pc"><a class="pc-img" href="#/detail/'+p.id+'"><img src="'+IMG[p.img]+'" alt="'+esc(p.name)+'" loading="lazy"><span class="tag">'+p.tag+'</span></a><div class="pc-b"><a class="pc-n" href="#/detail/'+p.id+'">'+esc(p.name)+'</a><span class="pc-s">'+esc(p.spec)+'</span><div class="pc-f"><b class="price">'+rp(p.price)+'</b><a class="btn btn-dark btn-sm" href="#/detail/'+p.id+'">Lihat Detail</a></div></div></article>'}
 function crumb(list){return '<nav class="crumb" aria-label="Jejak halaman">'+list.map(function(c,i){return (i?'<span aria-hidden="true">/</span>':'')+(c[1]?'<a href="'+c[1]+'">'+c[0]+'</a>':'<b>'+c[0]+'</b>')}).join('')+'</nav>'}
 function coHead(step){
- var s=['Keranjang','Data & pengiriman','Pembayaran','Pesanan diproses'];
+ var s=['Keranjang','Checkout','Pembayaran','Pesanan diproses'];
  return '<div class="co-h"><div class="wrap co-hd"><a class="logo" href="#/" aria-label="CetakPro, ke beranda"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1E4FD8"/><circle cx="14" cy="14" r="5" fill="#19B5E8"/><circle cx="26" cy="14" r="5" fill="#E6247A"/><circle cx="14" cy="26" r="5" fill="#FFC93C"/><circle cx="26" cy="26" r="5" fill="#fff"/></svg>CetakPro</a><ol class="steps">'+s.map(function(t,i){var c=i+1<step?'done':(i+1===step?'cur':'');return '<li class="'+c+'"><i>'+(i+1<step?'✓':(i+1))+'</i>'+esc(t)+'</li>'}).join('')+'</ol><span style="display:flex;align-items:center;gap:6.5px;font-size:12.5px;font-weight:500;color:var(--text)">'+ICON.lock+'Pembayaran aman</span></div></div>'
 }
 
@@ -416,38 +428,80 @@ views.detail=function(parts){
  $$('.pills').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;s[g.dataset.g]=+b.dataset.i;refresh()})});
  $('#thumbs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;s.view=+b.dataset.v;refresh()});
  $('#file').onchange=function(e){var f=e.target.files[0];s.file=f?f.name:'';$('#fname').textContent=f?f.name:'Tarik file ke sini atau pilih file';$('#fhint').textContent=f?'File siap diunggah · klik untuk mengganti':'PDF, AI, PSD, atau JPG · maks. 50 MB';$('#drop').classList.toggle('has',!!f)};
- function add(){state.cart.push({pid:p.id,mat:s.mat,fin:s.fin,qty:s.qty,file:s.file});save();header()}
- $('#add').onclick=function(){add();toast('Ditambahkan ke keranjang. <a href="#/checkout">Lihat keranjang</a>')};
- $('#buy').onclick=function(){add();location.hash='#/checkout'};
+ function add(only){if(only)state.cart.forEach(function(c){c.sel=false});state.cart.push({pid:p.id,mat:s.mat,fin:s.fin,qty:s.qty,file:s.file,sel:true});save();header()}
+ $('#add').onclick=function(){add(false);toast('Ditambahkan ke keranjang. <a href="#/keranjang">Lihat keranjang</a>')};
+ $('#buy').onclick=function(){add(true);location.hash='#/checkout'};
  refresh();
 };
 
+/* ----- Keranjang & pilihan produk ----- */
+function isSel(c){return c.sel!==false}
+function selItems(){return state.cart.filter(isSel)}
+
+views.keranjang=function(){
+ function draw(focusId){
+  var n=state.cart.length;
+  var head='<section class="page-h"><div class="wrap">'+crumb([['Beranda','#/'],['Keranjang']])+'<h1>Keranjang belanja</h1>';
+  if(!n){
+   app.innerHTML=head+'</div></section><section class="sec" style="padding:26px 0 57px"><div class="wrap"><div class="empty"><b style="font-size:20px">Keranjang Anda masih kosong</b><span style="color:var(--muted)">Pilih produk cetak yang Anda butuhkan, lalu tambahkan ke keranjang.</span><a class="btn btn-blue" href="#/produk">Belanja Sekarang</a></div></div></section>';
+   header();return}
+  var sel=selItems(),all=sel.length===n;
+  var sub=sel.reduce(function(a,c){return a+line(c).price},0);
+  app.innerHTML=head+'<p>Centang produk yang ingin dibeli sekarang. Produk yang tidak dicentang tetap tersimpan di keranjang.</p></div></section>'+
+  '<section class="sec" style="padding:26px 0 57px"><div class="wrap"><div class="co-main"><div class="co-l">'+
+  '<div class="box" style="padding:11px 16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 13px"><label class="chk" style="align-items:center;font-size:13.5px;font-weight:500;color:var(--ink)"><input type="checkbox" id="all"'+(all?' checked':'')+'><span>Pilih semua ('+n+' produk)</span></label>'+(sel.length?'<button type="button" class="rm-all" id="delsel">Hapus yang dipilih</button>':'')+'</div>'+
+  state.cart.map(function(c,i){var l=line(c),on=isSel(c);
+   return '<div class="crow'+(on?' on':'')+'"><input type="checkbox" id="cs'+i+'" data-i="'+i+'"'+(on?' checked':'')+' aria-label="Pilih '+esc(l.name)+'"><a href="#/detail/'+c.pid+'" tabindex="-1" aria-hidden="true"><img src="'+IMG[l.img]+'" alt=""></a><div class="cinfo"><a class="cn" href="#/detail/'+c.pid+'">'+esc(l.name)+'</a><small>'+esc(l.spec)+'</small>'+(l.file?'<small>File: '+esc(l.file)+'</small>':'')+'<button type="button" class="rm" data-rm="'+i+'">Hapus</button></div><strong>'+rp(l.price)+'</strong></div>'}).join('')+
+  '</div><aside class="sum" aria-label="Ringkasan belanja"><h2>Ringkasan belanja</h2><div class="ln"><span>Produk dipilih</span><b>'+sel.length+' dari '+n+'</b></div><div class="ln"><span>Subtotal</span><b>'+rp(sub)+'</b></div><span style="font-size:11.5px;line-height:1.5;color:var(--muted)">Ongkos kirim, biaya layanan, dan kode promo dihitung di halaman checkout.</span><div class="tot"><span>Total sementara</span><b>'+rp(sub)+'</b></div>'+
+  '<button type="button" class="btn btn-red" id="go"'+(sel.length?'':' disabled')+' style="padding:14.5px 17.5px;font-size:15.5px">Checkout'+(sel.length?' ('+sel.length+' produk)':'')+'</button>'+(sel.length?'':'<span class="err" style="text-align:center">Pilih minimal satu produk untuk melanjutkan</span>')+'<a class="btn btn-soft btn-sm" href="#/produk">Lanjut Belanja</a></aside></div></div></section>';
+  var a=$('#all');a.indeterminate=sel.length>0&&!all;
+  a.onchange=function(){state.cart.forEach(function(c){c.sel=a.checked});save();draw('all')};
+  $$('.crow input[type=checkbox]').forEach(function(b){b.onchange=function(){state.cart[+b.dataset.i].sel=b.checked;save();draw(b.id)}});
+  $$('[data-rm]').forEach(function(b){b.onclick=function(){state.cart.splice(+b.dataset.rm,1);save();draw()}});
+  var ds=$('#delsel');if(ds)ds.onclick=function(){state.cart=state.cart.filter(function(c){return !isSel(c)});save();draw()};
+  $('#go').onclick=function(){if(selItems().length)location.hash='#/checkout'};
+  header();
+  if(focusId){var f=document.getElementById(focusId);if(f)f.focus()}
+ }
+ draw();
+};
+
+/* ----- Checkout satu halaman: produk, pengiriman, pembayaran, data pembeli, ringkasan biaya ----- */
 views.checkout=function(){
- if(!state.cart.length){
-  app.innerHTML=coHead(1)+'<div class="page-bg"><div class="wrap" style="padding-top:45px;padding-bottom:57.5px"><div class="empty"><b style="font-size:20px">Keranjang Anda masih kosong</b><span style="color:var(--muted)">Pilih produk cetak terlebih dahulu, lalu kembali ke sini untuk checkout.</span><a class="btn btn-blue" href="#/produk">Belanja Sekarang</a></div></div></div>';return}
+ var items0=selItems();
+ if(!items0.length){
+  var none=state.cart.length>0;
+  app.innerHTML=coHead(2)+'<div class="page-bg"><div class="wrap" style="padding-top:45px;padding-bottom:57.5px"><div class="empty"><b style="font-size:20px">'+(none?'Belum ada produk yang dipilih':'Keranjang Anda masih kosong')+'</b><span style="color:var(--muted)">'+(none?'Pilih produk yang ingin dibeli di keranjang, lalu lanjut ke checkout.':'Pilih produk cetak terlebih dahulu, lalu kembali ke sini untuk checkout.')+'</span><a class="btn btn-blue" href="'+(none?'#/keranjang':'#/produk')+'">'+(none?'Ke Keranjang':'Belanja Sekarang')+'</a></div></div></div>';return}
  var KUR=[{l:'Reguler',d:'Estimasi tiba 2–3 hari setelah produksi',p:18000},{l:'Express',d:'Estimasi tiba 1 hari setelah produksi',p:32000},{l:'Same day',d:'Khusus Jabodetabek dan Bandung',p:45000}];
  var PAY=[{t:'va',l:'Transfer Bank (Virtual Account)',d:'Pilih bank pada langkah berikutnya'},{t:'qris',l:'QRIS',d:'Scan dengan aplikasi bank atau e-wallet apa pun'},{t:'ewallet',l:'E-Wallet',d:'Tautkan dompet digital Anda'},{t:'card',l:'Kartu Kredit / Debit',d:'Visa dan Mastercard'}];
  var s={kur:0,pay:0,promo:false};
  var fld=function(id,l,t,ph,ac){return '<div class="f"><label for="'+id+'">'+l+'</label><input class="inp" id="'+id+'" name="'+id+'" type="'+t+'" placeholder="'+ph+'" autocomplete="'+(ac||'off')+'"><div class="err" id="e-'+id+'" role="alert"></div></div>'};
  var opt=function(name,arr,cur){return arr.map(function(o,i){return '<label class="opt'+(i===cur?' on':'')+'"><input type="radio" name="'+name+'" value="'+i+'"'+(i===cur?' checked':'')+'><span><b>'+o.l+'</b><small>'+o.d+'</small></span>'+(o.p?'<b>'+rp(o.p)+'</b>':'')+'</label>'}).join('')};
- app.innerHTML=coHead(2)+'<div class="page-bg"><div class="wrap" style="padding-top:25.5px;padding-bottom:57.5px"><h1 class="h2" style="font-size:clamp(25px,3.6vw,36px);margin-bottom:19px">Checkout</h1><form id="cf" novalidate><div class="co-main"><div class="co-l">'+
- '<section class="box"><div class="box-h"><i>1</i><h2>Data diri &amp; akun</h2></div><div class="note">'+ICON.info+'<span>Akun dibuat otomatis dari data ini agar Anda bisa melacak produksi dan pengiriman pesanan. Sudah punya akun? <a href="#/tracking">Masuk</a></span></div><div class="fg">'+fld('nama','Nama lengkap','text','Nama sesuai identitas','name')+fld('email','Email','email','nama@email.com','email')+fld('wa','No. WhatsApp','tel','08xx xxxx xxxx','tel')+fld('sandi','Buat kata sandi','password','Minimal 8 karakter','new-password')+'</div><label class="chk"><input type="checkbox" id="agree"><span>Saya setuju dengan Syarat &amp; Ketentuan dan Kebijakan Privasi CetakPro.</span></label><div class="err" id="e-agree" role="alert"></div></section>'+
- '<section class="box"><div class="box-h"><i>2</i><h2>Alamat pengiriman</h2></div><label class="chk"><input type="checkbox" id="same"><span>Penerima sama dengan pemesan</span></label><div class="fg">'+fld('penerima','Nama penerima','text','Nama penerima paket','name')+fld('hp','No. HP penerima','tel','08xx xxxx xxxx','tel')+
+ var lines0=items0.map(line),rest=state.cart.length-items0.length;
+ app.innerHTML=coHead(2)+'<div class="page-bg"><div class="wrap" style="padding-top:25.5px;padding-bottom:57.5px"><div class="co-one"><h1 class="h2" style="font-size:clamp(25px,3.6vw,36px);margin-bottom:19px">Checkout</h1><form id="cf" novalidate>'+
+ /* 1. Produk */
+ '<section class="box"><div class="box-h"><i>1</i><h2>Produk yang dibeli</h2></div><div style="display:flex;flex-direction:column;gap:13px">'+lines0.map(function(i){return '<div class="it"><img src="'+IMG[i.img]+'" alt="'+esc(i.name)+'"><div><b>'+esc(i.name)+'</b><small>'+esc(i.spec)+'</small>'+(i.file?'<small>File: '+esc(i.file)+'</small>':'')+'</div><strong>'+rp(i.price)+'</strong></div>'}).join('')+'</div><div class="bar" style="border-top:1px solid var(--line);padding-top:12px"><span style="font-size:12.5px;color:var(--muted)">'+lines0.length+' produk dipilih'+(rest?' · '+rest+' produk lain tetap di keranjang':'')+'</span><a class="more" href="#/keranjang" style="font-size:13px">Ubah pilihan di keranjang</a></div></section>'+
+ /* 2. Pengiriman */
+ '<section class="box"><div class="box-h"><i>2</i><h2>Pengiriman</h2></div><div class="fg">'+fld('penerima','Nama penerima','text','Nama penerima paket','name')+fld('hp','No. HP penerima','tel','08xx xxxx xxxx','tel')+
  '<div class="f"><label for="prov">Provinsi</label><select class="sel" id="prov"><option value="">Pilih provinsi</option><option>Jawa Barat</option><option>DKI Jakarta</option><option>Jawa Tengah</option><option>Jawa Timur</option><option>Banten</option></select><div class="err" id="e-prov" role="alert"></div></div>'+
  '<div class="f"><label for="kota">Kota / Kabupaten</label><select class="sel" id="kota"><option value="">Pilih kota</option><option>Bandung</option><option>Bekasi</option><option>Bogor</option><option>Jakarta Selatan</option><option>Surabaya</option></select><div class="err" id="e-kota" role="alert"></div></div>'+fld('kec','Kecamatan','text','Nama kecamatan')+fld('pos','Kode pos','text','5 digit','postal-code')+'</div>'+
  '<div class="f"><label for="almt">Alamat lengkap</label><textarea class="txt" id="almt" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, patokan"></textarea><div class="err" id="e-almt" role="alert"></div></div>'+
  '<fieldset><legend>Metode pengiriman</legend><div id="kur">'+opt('kur',KUR,0)+'</div></fieldset></section>'+
- '<section class="box"><div class="box-h"><i>3</i><h2>Metode pembayaran</h2></div><fieldset><legend class="sr">Pilih metode pembayaran</legend><div id="pay" style="margin-top:-8px">'+opt('pay',PAY,0)+'</div></fieldset></section></div>'+
- '<aside class="sum" aria-label="Ringkasan pesanan"><h2>Ringkasan pesanan</h2><div id="items" style="display:flex;flex-direction:column;gap:13px"></div><div><div class="promo-r"><label class="sr" for="promo">Kode promo</label><input class="inp" id="promo" placeholder="Kode promo (coba CETAKBARU)" style="min-height:46px"><button type="button" class="btn btn-dark btn-sm" id="usep">Pakai</button></div><div id="pmsg" style="margin-top:6px"></div></div><div id="lines" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14.5px"></div><div class="tot"><span>Total bayar</span><b id="total"></b></div><button class="btn btn-red" type="submit" style="padding:14.5px 17.5px;font-size:15.5px">Buat Akun &amp; Bayar Sekarang</button><span style="font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center">Dengan melanjutkan, akun Anda dibuat otomatis dan tautan lacak pesanan dikirim ke email Anda.</span></aside></div></form></div></div>';
+ /* 3. Pembayaran */
+ '<section class="box"><div class="box-h"><i>3</i><h2>Metode pembayaran</h2></div><fieldset><legend class="sr">Pilih metode pembayaran</legend><div id="pay" style="margin-top:-8px">'+opt('pay',PAY,0)+'</div></fieldset></section>'+
+ /* 4. Data pembeli & akun */
+ '<section class="box"><div class="box-h"><i>4</i><h2>Data pembeli &amp; akun</h2></div><div class="note">'+ICON.info+'<span>Akun dibuat otomatis dari data ini agar Anda bisa melacak produksi dan pengiriman pesanan. Sudah punya akun? <a href="#/tracking">Masuk</a></span></div><div class="fg">'+fld('nama','Nama lengkap','text','Nama sesuai identitas','name')+fld('email','Email','email','nama@email.com','email')+fld('wa','No. WhatsApp','tel','08xx xxxx xxxx','tel')+fld('sandi','Buat kata sandi','password','Minimal 8 karakter','new-password')+'</div>'+
+ '<label class="chk"><input type="checkbox" id="same"><span>Gunakan nama dan WhatsApp ini sebagai data penerima</span></label><label class="chk"><input type="checkbox" id="agree"><span>Saya setuju dengan Syarat &amp; Ketentuan dan Kebijakan Privasi CetakPro.</span></label><div class="err" id="e-agree" role="alert"></div></section>'+
+ /* Ringkasan biaya */
+ '<section class="box sum-b" aria-label="Ringkasan biaya"><h2 style="font-size:20px;font-weight:700">Ringkasan biaya</h2><div><div class="promo-r"><label class="sr" for="promo">Kode promo</label><input class="inp" id="promo" placeholder="Kode promo (coba CETAKBARU)" style="min-height:44px"><button type="button" class="btn btn-dark btn-sm" id="usep">Pakai</button></div><div id="pmsg" style="margin-top:6px"></div></div><div id="lines" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14.5px"></div><div class="tot"><span>Total bayar</span><b id="total"></b></div><button class="btn btn-red" type="submit" style="padding:14.5px 17.5px;font-size:15.5px">Buat Akun &amp; Bayar Sekarang</button><span style="font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center">Dengan melanjutkan, akun Anda dibuat otomatis dan tautan lacak pesanan dikirim ke email Anda.</span></section>'+
+ '</form></div></div></div>';
  if(state.user){$('#nama').value=state.user.nama;$('#email').value=state.user.email}
- function totals(){var items=state.cart.map(line);var sub=items.reduce(function(a,i){return a+i.price},0);var disc=s.promo?Math.round(sub*.1):0;var ship=KUR[s.kur].p,fee=2500;return {items:items,sub:sub,disc:disc,ship:ship,fee:fee,total:sub-disc+ship+fee}}
+ function totals(){var sub=lines0.reduce(function(a,i){return a+i.price},0);var disc=s.promo?Math.round(sub*.1):0;var ship=KUR[s.kur].p,fee=2500;return {items:lines0,sub:sub,disc:disc,ship:ship,fee:fee,total:sub-disc+ship+fee}}
  function sum(){
   var t=totals();
-  $('#items').innerHTML=t.items.map(function(i,x){return '<div class="it"><img src="'+IMG[i.img]+'" alt="'+esc(i.name)+'"><div><b>'+esc(i.name)+'</b><small>'+esc(i.spec)+'</small>'+(i.file?'<small>File: '+esc(i.file)+'</small>':'')+'<button type="button" class="rm" data-x="'+x+'">Hapus</button></div><strong>'+rp(i.price)+'</strong></div>'}).join('');
-  $('#lines').innerHTML='<div class="ln"><span>Subtotal</span><b>'+rp(t.sub)+'</b></div>'+(t.disc?'<div class="ln"><span>Diskon CETAKBARU</span><b style="color:#1B6B3A">− '+rp(t.disc)+'</b></div>':'')+'<div class="ln"><span>Ongkos kirim ('+KUR[s.kur].l+')</span><b>'+rp(t.ship)+'</b></div><div class="ln"><span>Biaya layanan</span><b>'+rp(t.fee)+'</b></div>';
+  $('#lines').innerHTML='<div class="ln"><span>Subtotal produk ('+t.items.length+' item)</span><b>'+rp(t.sub)+'</b></div>'+(t.disc?'<div class="ln"><span>Diskon CETAKBARU</span><b style="color:#1B6B3A">− '+rp(t.disc)+'</b></div>':'')+'<div class="ln"><span>Ongkos kirim ('+KUR[s.kur].l+')</span><b>'+rp(t.ship)+'</b></div><div class="ln"><span>Biaya layanan</span><b>'+rp(t.fee)+'</b></div>';
   $('#total').textContent=rp(t.total);header();
  }
- $('#items').addEventListener('click',function(e){var b=e.target.closest('.rm');if(!b)return;state.cart.splice(+b.dataset.x,1);save();if(!state.cart.length){views.checkout();return}sum()});
  function radios(name,fn){$$('input[name="'+name+'"]').forEach(function(r){r.onchange=function(){$$('input[name="'+name+'"]').forEach(function(x){x.closest('.opt').classList.toggle('on',x.checked)});fn(+r.value)}})}
  radios('kur',function(v){s.kur=v;sum()});radios('pay',function(v){s.pay=v});
  $('#usep').onclick=function(){var c=$('#promo').value.trim().toUpperCase();if(c==='CETAKBARU'){s.promo=true;$('#pmsg').innerHTML='<span class="ok">Kode dipakai: diskon 10%</span>'}else{s.promo=false;$('#pmsg').innerHTML='<span class="err">Kode tidak valid</span>'}sum()};
@@ -456,15 +510,18 @@ views.checkout=function(){
  $('#cf').addEventListener('submit',function(e){
   e.preventDefault();var bad=[];
   var chk=function(id,msg,test){var v=$('#'+id).value.trim();var ok=test?test(v):v!=='';setErr(id,ok?'':msg);if(!ok)bad.push(id)};
-  chk('nama','Nama wajib diisi');chk('email','Masukkan email yang valid',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)});
-  chk('wa','Masukkan nomor WhatsApp yang valid',function(v){return /^[0-9+\s-]{9,16}$/.test(v)});chk('sandi','Kata sandi minimal 8 karakter',function(v){return v.length>=8});
-  chk('penerima','Nama penerima wajib diisi');chk('hp','Masukkan nomor HP yang valid',function(v){return /^[0-9+\s-]{9,16}$/.test(v)});
+  var phone=function(v){return /^[0-9+\s-]{9,16}$/.test(v)};
+  /* urutan sama dengan urutan di halaman: pengiriman dulu, lalu data pembeli */
+  chk('penerima','Nama penerima wajib diisi');chk('hp','Masukkan nomor HP yang valid',phone);
   chk('prov','Pilih provinsi');chk('kota','Pilih kota / kabupaten');chk('kec','Kecamatan wajib diisi');chk('pos','Kode pos 5 digit',function(v){return /^\d{5}$/.test(v)});chk('almt','Alamat lengkap wajib diisi');
+  chk('nama','Nama wajib diisi');chk('email','Masukkan email yang valid',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)});
+  chk('wa','Masukkan nomor WhatsApp yang valid',phone);chk('sandi','Kata sandi minimal 8 karakter',function(v){return v.length>=8});
   var ag=$('#agree').checked;$('#e-agree').textContent=ag?'':'Anda perlu menyetujui syarat & ketentuan';if(!ag)bad.push('agree');
   if(bad.length){var el=$('#'+bad[0]);el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();toast('Lengkapi '+bad.length+' kolom yang ditandai');return}
   var t=totals(),now=Date.now(),d=new Date(now+7*3600000);
   var order={id:'CP-'+String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+digits(String(now),4),createdAt:now,items:t.items,subtotal:t.sub,ship:{label:KUR[s.kur].l,price:t.ship},fee:t.fee,discount:t.disc,total:t.total,pay:{type:PAY[s.pay].t,label:PAY[s.pay].l},bank:0,addr:{penerima:$('#penerima').value.trim(),alamat:$('#almt').value.trim()+', '+$('#kec').value.trim()+', '+$('#kota').value+', '+$('#prov').value+' '+$('#pos').value.trim()},stage:-1};
-  state.user={nama:$('#nama').value.trim(),email:$('#email').value.trim()};state.orders.unshift(order);state.last=order.id;state.cart=[];save();header();location.hash='#/pembayaran';
+  /* hanya produk yang dipilih yang dipesan; sisanya tetap di keranjang */
+  state.user={nama:$('#nama').value.trim(),email:$('#email').value.trim()};state.orders.unshift(order);state.last=order.id;state.cart=state.cart.filter(function(c){return !isSel(c)});save();header();location.hash='#/pembayaran';
  });
  sum();
 };
@@ -491,7 +548,7 @@ views.pembayaran=function(){
  app.innerHTML=coHead(paid?4:3)+'<div class="page-bg"><div class="wrap" style="padding-top:25.5px;padding-bottom:57.5px"><div class="pay-top"><div><h1>'+(paid?'Pembayaran diterima':'Selesaikan pembayaran Anda')+'</h1><p>Pesanan <b class="mono" style="color:#fff">#'+o.id+'</b> '+(paid?'sedang diproses.':'akan diproses begitu pembayaran kami terima.')+'</p></div>'+(paid?'':'<div><div style="font-size:11.5px;color:#C9D6F5;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Bayar dalam</div><div class="cd" id="cd"></div></div>')+'</div>'+
  '<div class="co-main"><div class="co-l"><section class="box" id="mbox">'+methodBox()+'<div class="amount"><div><small>Jumlah yang harus dibayar</small><b>'+rp(o.total)+'</b></div><small style="max-width:240px;line-height:1.5">Bayar sesuai nominal agar terverifikasi otomatis.</small></div></section><section class="box"><h2 style="font-size:20px;font-weight:700">Cara membayar</h2><ol class="how">'+how.map(function(h,i){return '<li><i>'+(i+1)+'</i><span style="padding-top:4px">'+h+'</span></li>'}).join('')+'</ol></section></div>'+
  '<aside class="sum"><h2>Detail pesanan</h2><div style="display:flex;flex-direction:column;gap:13px">'+o.items.map(function(i){return '<div class="it"><img src="'+IMG[i.img]+'" alt="'+esc(i.name)+'"><div><b>'+esc(i.name)+'</b><small>'+esc(i.spec)+'</small></div><strong>'+rp(i.price)+'</strong></div>'}).join('')+'</div><div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14.5px"><div class="ln"><span>Subtotal</span><b>'+rp(o.subtotal)+'</b></div>'+(o.discount?'<div class="ln"><span>Diskon</span><b style="color:#1B6B3A">− '+rp(o.discount)+'</b></div>':'')+'<div class="ln"><span>Ongkos kirim ('+esc(o.ship.label)+')</span><b>'+rp(o.ship.price)+'</b></div><div class="ln"><span>Biaya layanan</span><b>'+rp(o.fee)+'</b></div></div><div class="tot"><span>Total bayar</span><b style="font-size:23.5px">'+rp(o.total)+'</b></div>'+
- (paid?'<a class="btn btn-blue" href="#/tracking?no='+o.id+'">Lacak Pesanan</a>':'<button class="btn btn-blue" type="button" id="paid" style="padding:14.5px 17.5px;font-size:15.5px">Saya Sudah Bayar</button><a class="btn btn-soft" href="#/checkout">Ubah Pesanan</a>')+
+ (paid?'<a class="btn btn-blue" href="#/tracking?no='+o.id+'">Lacak Pesanan</a>':'<button class="btn btn-blue" type="button" id="paid" style="padding:14.5px 17.5px;font-size:15.5px">Saya Sudah Bayar</button><a class="btn btn-soft" href="#/keranjang">Kembali ke Keranjang</a>')+
  '<div class="note">'+ICON.info+'<span>Akun Anda sudah dibuat. Setelah bayar, pantau pesanan lewat <a href="#/tracking?no='+o.id+'">Lacak Pesanan</a>.</span></div></aside></div></div></div>';
  var bk=$('#banks');if(bk)bk.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;o.bank=bi=+b.dataset.i;save();timers.forEach(clearInterval);timers=[];views.pembayaran()});
  var ew=$('#ew');if(ew)ew.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;$$('.pill',ew).forEach(function(x){x.classList.toggle('on',x===b)})});
@@ -525,7 +582,7 @@ views.tracking=function(parts,q){
 };
 
 /* ===== Router ===== */
-var TITLES={beranda:'Beranda',produk:'Semua Produk',detail:'Detail Produk',checkout:'Checkout',pembayaran:'Pembayaran',tracking:'Lacak Pesanan'};
+var TITLES={beranda:'Beranda',produk:'Semua Produk',detail:'Detail Produk',keranjang:'Keranjang',checkout:'Checkout',pembayaran:'Pembayaran',tracking:'Lacak Pesanan'};
 function route(){
  timers.forEach(clearInterval);timers=[];
  var h=location.hash.replace(/^#/,'')||'/';var sp=h.split('?');var parts=sp[0].split('/').filter(Boolean);var q=new URLSearchParams(sp[1]||'');
