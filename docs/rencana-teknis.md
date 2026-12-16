@@ -43,10 +43,17 @@ Setelah pesanan dibuat, hanya item yang dipilih yang dipindah ke `order_items`; 
 4. Email verifikasi dan tautan lacak pesanan dikirim lewat antrean (queue).
 5. Webhook payment gateway mengubah status pembayaran, lalu menulis satu baris ke `order_status_logs`.
 
+## Menu navigasi
+
+Menu di navbar dan footer diatur admin dari panel, bukan ditulis di kode, dan **terpisah dari kategori**. Kartu kategori di beranda dan filter di halaman produk membaca tabel `categories`; navbar membaca `menu_items`. Dengan begitu nama menu boleh berbeda dari nama kategori (misalnya "Promo" atau "Tentang Kami").
+
+Kolom `menu_items`: `parent_id` (untuk submenu), `label`, `type` (`category`, `page`, `url`), `category_id` atau `url`, `location` (`header`, `footer`), `sort_order`, `is_active`, `open_in_new_tab`. Admin mengurutkan lewat drag-and-drop di Filament. Hasil menu di-cache dan cache dihapus saat admin menyimpan.
+
 ## Rancangan tabel (awal)
 
 - `users`: akun pelanggan dan admin (peran lewat kolom atau paket permission)
 - `categories`, `products`
+- `menu_items`: menu navigasi yang diatur admin, terpisah dari kategori (lihat bagian Menu navigasi)
 - `product_variants`: kombinasi bahan × finishing × jumlah beserta harganya
 - `carts`, `cart_items` (termasuk `is_selected`)
 - `orders`: nomor pesanan, total, alamat pengiriman, kurir, metode bayar
