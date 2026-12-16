@@ -222,6 +222,16 @@ footer{background:var(--ink);color:#C9D6F5}
 .copy{border-top:1px solid #26346B;padding:16px 19px 25.5px;font-size:11.5px}
 #toast{position:fixed;opacity:0;visibility:hidden;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;font-size:12.5px;font-weight:500;box-shadow:0 12px 32px rgba(11,27,77,.3);transition:transform .25s;z-index:300;display:flex;gap:11px;align-items:center;max-width:calc(100vw - 32px)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}#toast a{color:#9DB3F0;font-weight:600;text-decoration:underline}
+.pgrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pgrid .pc{border-radius:14px}.pgrid .pc-b{padding:9px 10px 11px}.pgrid .pc-n{font-size:12.5px}.pgrid .pc-s{font-size:10.5px}.pgrid .pc-f{flex-direction:column;align-items:stretch;gap:6px;padding-top:8px}.pgrid .pc-f .btn{width:100%;justify-content:center}.pgrid .price{font-size:13px}
+@media(min-width:600px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:820px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.side{max-width:240px;flex-basis:220px}}
+.fadein{animation:fi .5s ease backwards;animation-delay:var(--d,0ms)}
+@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fadein{animation:none}}
+.sent{display:flex;justify-content:center;align-items:center;gap:9px;padding:18px 0 4px;font-size:12.5px;color:var(--muted);min-height:48px}
+.spin{width:18px;height:18px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media(max-width:560px){.grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.g2 .tile,.g2 .pc{border-radius:14px}.g2 .tile div,.g2 .pc-b{padding:9px 10px 11px}.g2 .tile b,.g2 .pc-n{font-size:12.5px}.g2 .pc-s{font-size:10.5px}.g2 .pc-f{flex-direction:column;align-items:stretch;gap:6px}.g2 .pc-f .btn{width:100%;justify-content:center}.g2 .price{font-size:13px}}
 @media(max-width:480px){.crow img{width:56px;height:56px}.crow{gap:10px;padding:10px 11px}}
 @media(max-width:720px){
@@ -309,6 +319,7 @@ var PRODUCTS=[
  {id:'box-kemasan',name:'Box Kemasan Custom',cat:'kemasan',price:85000,spec:'Duplex 300 gsm · die-cut',img:'box',tag:'Baru',size:'Custom (sesuai dieline)'},
  {id:'box-mailer',name:'Box Mailer Kraft',cat:'kemasan',price:65000,spec:'Kraft 250 gsm · self-lock',img:'box',tag:'Populer',size:'20 × 15 × 5 cm'}
 ];
+(function(){var vs=[['Doff',1.15,'Premium'],['Hemat',.85,'Hemat'],['Express',1.3,'Kilat']],base=PRODUCTS.slice();vs.forEach(function(v,i){base.forEach(function(p){PRODUCTS.push({id:p.id+'-v'+(i+1),name:p.name+' '+v[0],cat:p.cat,price:Math.round(p.price*v[1]/500)*500,spec:p.spec,img:p.img,tag:v[2],size:p.size})})})})();
 var Q4=function(a,b,c,d,u){return [{l:a+' '+u,n:a,m:1},{l:b+' '+u,n:b,m:b/a*0.9},{l:c+' '+u,n:c,m:c/a*0.8},{l:d+' '+u,n:d,m:d/a*0.7}]};
 var OPTS={
  kartu:{mat:['Art Carton 260 gsm','Ivory 310 gsm','Linen Texture 280 gsm'],fin:['Doff','Glossy','Spot UV'],qty:[{l:'100 lembar',n:100,m:1},{l:'200 lembar',n:200,m:1.8},{l:'500 lembar',n:500,m:4},{l:'1.000 lembar',n:1000,m:7}],desc:'Cetak digital full color dengan warna tajam dan potongan presisi. Pilih bahan dan finishing sesuai kesan yang ingin Anda berikan.',note:'Gunakan file minimal 300 dpi dan beri ruang aman 3 mm dari tepi agar tidak terpotong.',days:'2–3 hari kerja'},
@@ -378,8 +389,8 @@ views.produk=function(parts,q){
  var st0=searchQ;searchQ='';var st={cat:q.get('cat')||'semua',sort:'laris',min:'',max:'',q:st0.trim()};
  if(!CATS.some(function(c){return c.id===st.cat}))st.cat='semua';
  app.innerHTML='<section class="page-h"><div class="wrap">'+crumb([['Beranda','#home'],['Semua Produk']])+'<h1>Semua produk cetak</h1><p>Pilih bahan, ukuran, dan finishing sesuai kebutuhan. Harga adalah harga mulai dari, contoh untuk mockup.</p></div></section>'+
- '<section class="sec" style="padding:29px 0 57.5px"><div class="wrap"><div class="cols"><aside class="side" aria-label="Filter produk"><div><h3>Kategori</h3><div id="cats"></div></div><div><h3>Rentang harga</h3><div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:8px"><label class="sr" for="hmin">Harga minimum</label><input class="inp" id="hmin" type="number" min="0" step="1000" placeholder="Rp 0"><span aria-hidden="true">–</span><label class="sr" for="hmax">Harga maksimum</label><input class="inp" id="hmax" type="number" min="0" step="1000" placeholder="Rp 500.000"></div></div></aside>'+
- '<div class="main-col"><div class="bar"><div id="count" style="font-size:13.5px;color:var(--text)"></div><div class="row" style="align-items:center;gap:8px"><label for="urut" style="font-size:12.5px;font-weight:500">Urutkan</label><select class="sel" id="urut" style="width:auto"><option value="laris">Terlaris</option><option value="murah">Harga terendah</option><option value="mahal">Harga tertinggi</option></select></div></div><div id="qchip"></div><div class="grid" id="plist"></div><div class="pager" aria-hidden="true"><span class="on">1</span><span>2</span><span>3</span></div></div></div></div></section>';
+ '<section class="sec" style="padding:29px 0 57.5px"><div class="wrap"><div class="cols"><aside class="side" aria-label="Filter produk"><div><h3>Kategori</h3><div id="cats"></div></div><div><h3>Rentang harga</h3><div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:8px"><label class="sr" for="hmin">Harga minimum</label><input class="inp" id="hmin" type="number" min="0" step="1000" placeholder="Min"><span aria-hidden="true">–</span><label class="sr" for="hmax">Harga maksimum</label><input class="inp" id="hmax" type="number" min="0" step="1000" placeholder="Max"></div></div></aside>'+
+ '<div class="main-col"><div class="bar"><div id="count" style="font-size:13.5px;color:var(--text)"></div><div class="row" style="align-items:center;gap:8px"><label for="urut" style="font-size:12.5px;font-weight:500">Urutkan</label><select class="sel" id="urut" style="width:auto"><option value="laris">Terlaris</option><option value="murah">Harga terendah</option><option value="mahal">Harga tertinggi</option></select></div></div><div id="qchip"></div><div class="pgrid" id="plist"></div><div class="sent" id="sent" role="status" aria-live="polite"></div></div></div></div></section>';
  function list(){
   var l=PRODUCTS.filter(function(p){
    if(st.cat!=='semua'&&p.cat!==st.cat)return false;
@@ -387,11 +398,15 @@ views.produk=function(parts,q){
    if(st.min!==''&&p.price<+st.min)return false;if(st.max!==''&&p.price>+st.max)return false;return true});
   if(st.sort==='murah')l.sort(function(a,b){return a.price-b.price});if(st.sort==='mahal')l.sort(function(a,b){return b.price-a.price});
   return l}
+ var cur=[],shown=0,loading=false,BATCH=20,io=null;
+ function sentState(){var e=$('#sent');if(!e)return;e.innerHTML=shown<cur.length?'<span class="spin" aria-hidden="true"></span>Memuat produk lainnya…':(cur.length?'Semua '+cur.length+' produk sudah ditampilkan':'')}
+ function more(){var ch=cur.slice(shown,shown+BATCH);$('#plist').insertAdjacentHTML('beforeend',ch.map(function(p,i){return pcard(p).replace('<article class="pc"','<article class="pc fadein" style="--d:'+Math.min(i,10)*50+'ms"')}).join(''));shown+=ch.length;sentState()}
  function draw(){
   $('#cats').innerHTML=CATS.map(function(c){var n=c.id==='semua'?PRODUCTS.length:PRODUCTS.filter(function(p){return p.cat===c.id}).length;return '<button type="button" class="cbtn'+(st.cat===c.id?' on':'')+'" data-c="'+c.id+'" aria-pressed="'+(st.cat===c.id)+'"><span>'+c.label+'</span><small>'+n+'</small></button>'}).join('');
   var l=list();$('#count').innerHTML='Menampilkan <b style="color:var(--ink)">'+l.length+'</b> produk';
   $('#qchip').innerHTML=st.q?'<button type="button" class="chip" id="clrq">Hasil untuk “'+esc(st.q)+'” ✕</button>':'';
-  $('#plist').innerHTML=l.length?l.map(pcard).join(''):'<div class="empty" style="grid-column:1/-1"><b style="font-size:14.5px">Produk tidak ditemukan</b><span style="color:var(--muted)">Coba ubah kata kunci, kategori, atau rentang harga.</span><button class="btn btn-line btn-sm" type="button" id="rst">Atur ulang filter</button></div>';
+  cur=l;shown=0;loading=false;$('#plist').innerHTML='';
+  if(l.length)more();else{$('#plist').innerHTML='<div class="empty" style="grid-column:1/-1"><b style="font-size:14.5px">Produk tidak ditemukan</b><span style="color:var(--muted)">Coba ubah kata kunci, kategori, atau rentang harga.</span><button class="btn btn-line btn-sm" type="button" id="rst">Atur ulang filter</button></div>';sentState()}
   var c=$('#clrq');if(c)c.onclick=function(){st.q='';$('#hq').value='';draw()};
   var r=$('#rst');if(r)r.onclick=function(){st.cat='semua';st.q='';st.min='';st.max='';$('#hmin').value='';$('#hmax').value='';draw()};
   $$('.nav a[data-cat]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-cat')===(st.cat==='semua'?'':st.cat))});
@@ -400,6 +415,7 @@ views.produk=function(parts,q){
  $('#urut').onchange=function(e){st.sort=e.target.value;draw()};
  $('#hmin').oninput=function(e){st.min=e.target.value;draw()};$('#hmax').oninput=function(e){st.max=e.target.value;draw()};
  draw();
+ if(window.IntersectionObserver){io=new IntersectionObserver(function(en){if(!en[0].isIntersecting||loading||shown>=cur.length)return;loading=true;setTimeout(function(){var sn=$('#sent');if(!sn||!document.body.contains(sn))return;more();loading=false;io.unobserve(sn);io.observe(sn)},450)},{rootMargin:'300px 0px'});io.observe($('#sent'))}else{while(shown<cur.length)more()}
 };
 
 views.detail=function(parts){
