@@ -1,0 +1,190 @@
+/* CetakPro — skrip halaman. Tanpa dependensi; tiap bagian aktif hanya jika elemennya ada. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var rupiah = function (n) { return 'Rp ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+
+  /* ----- Toast ----- */
+  var toastTimer;
+  function toast(html) {
+    var t = $('#toast');
+    if (!t) return;
+    t.innerHTML = html;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3800);
+  }
+  if ($('#toast.show')) toastTimer = setTimeout(function () { $('#toast').classList.remove('show'); }, 3800);
+
+  /* ----- Menu mobile ----- */
+  var mbtn = $('#mbtn'), nav = $('#nav');
+  if (mbtn && nav) {
+    mbtn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      mbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ----- Infinite load: <div class="sent" data-infinite="#grid" data-next="url" data-done="teks"> ----- */
+  $$('[data-infinite]').forEach(function (sent) {
+    var grid = $(sent.getAttribute('data-infinite'));
+    var next = sent.getAttribute('data-next') || '';
+    var busy = false, io = null;
+    if (!grid) return;
+
+    function status() {
+      sent.innerHTML = next
+        ? '<span class="spin" aria-hidden="true"></span>Memuat produk lainnya…'
+        : (sent.getAttribute('data-done') || '');
+    }
+
+    function load() {
+      if (!next || busy) return;
+      busy = true;
+      var url = new URL(next, location.href);
+      url.searchParams.set('partial', '1');
+      fetch(url.toString(), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) {
+          grid.insertAdjacentHTML('beforeend', d.html);
+          next = d.next || '';
+          busy = false;
+          status();
+          if (io && next) { io.unobserve(sent); io.observe(sent); }
+        })
+        .catch(function () {
+          busy = false;
+          sent.innerHTML = 'Gagal memuat produk. <a href="" onclick="location.reload();return false">Muat ulang</a>';
+        });
+    }
+
+    status();
+    if (!next) return;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) setTimeout(load, 250);
+      }, { rootMargin: '300px 0px' });
+      io.observe(sent);
+    } else {
+      load();
+    }
+  });
+
+  /* ----- Beranda: slider flash deal dan hitung mundur sampai tengah malam ----- */
+  var sl = $('#fdsl'), pb = $('#fdp'), nb = $('#fdn');
+  if (sl && pb && nb) {
+    var nv = function () {
+      var overflow = sl.scrollWidth > sl.clientWidth + 2;
+      pb.hidden = !overflow || sl.scrollLeft < 2;
+      nb.hidden = !overflow || sl.scrollLeft + sl.clientWidth >= sl.scrollWidth - 2;
+    };
+    pb.addEventListener('click', function () { sl.scrollBy({ left: -sl.clientWidth * 0.8, behavior: 'smooth' }); });
+    nb.addEventListener('click', function () { sl.scrollBy({ left: sl.clientWidth * 0.8, behavior: 'smooth' }); });
+    sl.addEventListener('scroll', nv);
+    window.addEventListener('resize', nv);
+    nv();
+  }
+  var fd = $('#fd');
+  if (fd) {
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var tick = function () {
+      var now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var t = Math.max(0, Math.floor((end - now) / 1000));
+      fd.textContent = pad(Math.floor(t / 3600)) + ' : ' + pad(Math.floor(t % 3600 / 60)) + ' : ' + pad(t % 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* ----- Keranjang: simpan centang otomatis ----- */
+  var cart = $('#cartform');
+  if (cart) {
+    var all = $('#all');
+    var boxes = $$('input[name="selected[]"]', cart);
+    var sync = function () {
+      var n = boxes.filter(function (b) { return b.checked; }).length;
+      if (all) { all.checked = n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
+    };
+    sync();
+    boxes.forEach(function (b) { b.addEventListener('change', function () { cart.submit(); }); });
+    if (all) {
+      all.addEventListener('change', function () {
+        boxes.forEach(function (b) { b.checked = all.checked; });
+        cart.submit();
+      });
+    }
+  }
+
+  /* ----- Detail produk: pilihan, harga langsung, galeri ----- */
+  var dataEl = $('#product-data'), form = $('#buyform');
+  if (dataEl && form) {
+    var d = JSON.parse(dataEl.textContent);
+    var s = { material: 0, finish: 0, quantity: 0, view: 0 };
+
+    var price = function () {
+      var b = d.base;
+      var add = b * (d.materialSurcharge[s.material] || 0) + b * (d.finishSurcharge[s.finish] || 0);
+      var m = d.quantities[s.quantity].multiplier;
+      return Math.max(500, Math.round((b + add) * m / 500) * 500);
+    };
+
+    var refresh = function () {
+      var t = price();
+      $('#ptotal').textContent = rupiah(t);
+      $('#punit').textContent = '≈ ' + rupiah(t / d.quantities[s.quantity].amount) + ' per unit · belum termasuk ongkir';
+      $('#sp-mat').textContent = d.materials[s.material];
+      $('#sp-fin').textContent = d.finishes[s.finish];
+      ['material', 'finish', 'quantity'].forEach(function (g) {
+        $('#f-' + g).value = s[g];
+        $$('.pills[data-g="' + g + '"] .pill').forEach(function (b, i) {
+          var on = i === s[g];
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+      var v = d.views[s.view], im = $('#gimg');
+      im.style.transform = 'scale(' + v.z + ')';
+      im.style.transformOrigin = v.o;
+      $$('#thumbs button').forEach(function (b, i) { b.classList.toggle('on', i === s.view); });
+    };
+
+    $$('.pills').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('.pill');
+        if (!b) return;
+        s[g.getAttribute('data-g')] = parseInt(b.getAttribute('data-i'), 10);
+        refresh();
+      });
+    });
+    $('#thumbs').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      s.view = parseInt(b.getAttribute('data-v'), 10);
+      refresh();
+    });
+
+    var file = $('#file');
+    if (file) {
+      file.addEventListener('change', function () {
+        var f = file.files[0];
+        $('#fname').textContent = f ? f.name : 'Tarik file ke sini atau pilih file';
+        $('#fhint').textContent = f ? 'File siap diunggah · klik untuk mengganti' : 'PDF, AI, PSD, atau JPG · maks. 50 MB';
+        $('#drop').classList.toggle('has', !!f);
+      });
+    }
+
+    var cp = $('#sh-cp');
+    if (cp) {
+      cp.addEventListener('click', function () {
+        var u = cp.getAttribute('data-url');
+        var ok = function () { toast('Tautan produk disalin'); };
+        var no = function () { toast('Salin manual: ' + u); };
+        try { navigator.clipboard.writeText(u).then(ok, no); } catch (e) { no(); }
+      });
+    }
+
+    refresh();
+  }
+})();

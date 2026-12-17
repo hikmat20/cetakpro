@@ -1,0 +1,1 @@
+<svg width="{{ $size ?? 40 }}" height="{{ $size ?? 40 }}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1E4FD8"/><circle cx="14" cy="14" r="5" fill="#19B5E8"/><circle cx="26" cy="14" r="5" fill="#E6247A"/><circle cx="14" cy="26" r="5" fill="#FFC93C"/><circle cx="26" cy="26" r="5" fill="#fff"/></svg>

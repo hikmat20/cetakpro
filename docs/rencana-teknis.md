@@ -49,6 +49,14 @@ Menu di navbar dan footer diatur admin dari panel, bukan ditulis di kode, dan **
 
 Kolom `menu_items`: `parent_id` (untuk submenu), `label`, `type` (`category`, `page`, `url`), `category_id` atau `url`, `location` (`header`, `footer`), `sort_order`, `is_active`, `open_in_new_tab`. Admin mengurutkan lewat drag-and-drop di Filament. Hasil menu di-cache dan cache dihapus saat admin menyimpan.
 
+## Yang sudah dibangun (Fase 1)
+
+- Tabel `categories` menyimpan pilihan bahan, finishing, jumlah, deskripsi, dan estimasi produksi dalam satu kolom JSON `options`. Semua produk di kategori itu memakai pilihan yang sama. Rumus harga ada di `Product::priceFor()` dan sama dengan mockup: harga dasar ditambah persentase bahan dan finishing, dikali pengali jumlah, dibulatkan ke Rp 500.
+- Pada rancangan awal ada tabel `product_variants`. Untuk Fase 1 diganti rumus di atas agar katalog bisa diisi cepat. Bila nanti harga tiap kombinasi perlu diatur manual, tabel varian ditambahkan tanpa mengubah antarmuka.
+- Keranjang disimpan di sesi (`App\Support\Cart`) dan harga dihitung ulang dari database di setiap tampilan. Tabel `carts` dan `cart_items` baru dibuat di Fase 2 saat ada akun.
+- File desain dari halaman produk disimpan di `storage/app/private/designs`.
+- Tabel tambahan: `home_tiles` (kartu kategori beranda), `flash_deals`, dan `menu_items`.
+
 ## Rancangan tabel (awal)
 
 - `users`: akun pelanggan dan admin (peran lewat kolom atau paket permission)

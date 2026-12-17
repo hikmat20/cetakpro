@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>@yield('title', 'CetakPro — Digital Printing Online')</title>
+<meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+@stack('head')
+</head>
+<body>
+<a class="skip" href="#app">Lewati ke konten</a>
+
+<div id="chrome-top">
+<div class="promo">Gratis cek file desain sebelum cetak · Kirim ke seluruh Indonesia</div>
+<header class="site-header"><div class="wrap">
+<div class="hd">
+<a class="logo" href="{{ route('home') }}" aria-label="CetakPro, ke beranda">@include('partials.logo', ['size' => 40])CetakPro</a>
+<form class="search" id="hsearch" role="search" action="{{ route('products.index') }}" method="get">
+<label class="sr" for="hq">Cari produk cetak</label>
+<input id="hq" name="q" type="search" value="{{ request()->routeIs('products.index') ? request('q') : '' }}" placeholder="Cari kartu nama, banner, stiker…" autocomplete="off">
+<button class="sbtn" aria-label="Cari">@include('partials.icon', ['name' => 'search', 'size' => 20])</button>
+</form>
+<div class="acts">
+<div class="um"><a class="acct guest" id="acct" href="{{ route('login') }}">@include('partials.icon', ['name' => 'user', 'size' => 20])<span class="nm">Masuk</span></a></div>
+<a class="cartb" href="{{ route('cart.index') }}" aria-label="Keranjang">@include('partials.icon', ['name' => 'cart', 'size' => 22])<span id="cbadge">{{ $cartCount }}</span></a>
+<button class="menu-btn" id="mbtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">@include('partials.icon', ['name' => 'menu', 'size' => 22])</button>
+</div>
+</div>
+<nav class="nav" id="nav" aria-label="Menu utama">
+@foreach ($menuItems as $item)
+<a href="{{ $item->href() }}" @class(['on' => $item->isActive(request())]) @if ($item->open_in_new_tab) target="_blank" rel="noopener" @endif>@if ($item->icon)@include('partials.icon', ['name' => $item->icon])@endif{{ $item->label }}</a>
+@endforeach
+</nav>
+</div></header>
+</div>
+
+<main id="app" tabindex="-1">
+@yield('content')
+</main>
+
+<footer><div class="wrap">
+<div class="ft">
+<div><a class="logo" href="{{ route('home') }}" style="color:#fff">@include('partials.logo', ['size' => 36])CetakPro</a><span style="line-height:1.6;max-width:340px">Layanan digital printing online untuk bisnis, komunitas, dan acara. Nama toko, harga, dan kontak masih contoh.</span></div>
+<div><h4>Produk</h4>
+<a href="{{ route('products.index', ['kategori' => 'kartu']) }}">Kartu Nama</a>
+<a href="{{ route('products.index', ['kategori' => 'banner']) }}">Banner &amp; Spanduk</a>
+<a href="{{ route('products.index', ['kategori' => 'stiker']) }}">Stiker &amp; Label</a>
+<a href="{{ route('products.index', ['kategori' => 'kemasan']) }}">Kemasan</a></div>
+<div><h4>Bantuan</h4>
+<a href="{{ route('tracking') }}">Lacak Pesanan</a>
+<a href="{{ route('products.index') }}">Panduan Desain</a>
+<a href="{{ route('home') }}">Syarat &amp; Ketentuan</a></div>
+<div><h4>Kontak</h4><span>[EMAIL TOKO]</span><span>[NO. WHATSAPP]</span><span>[ALAMAT TOKO]</span></div>
+</div>
+</div><div class="wrap copy">© {{ date('Y') }} CetakPro. Semua hak dilindungi.</div></footer>
+
+<div id="toast" role="status" aria-live="polite" @if (session('toast')) class="show" @endif>{!! session('toast') !!}</div>
+
+<script src="{{ asset('js/site.js') }}" defer></script>
+@stack('scripts')
+</body>
+</html>

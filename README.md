@@ -2,7 +2,7 @@
 
 Toko online produk digital printing (kartu nama, banner, stiker, kaos, mug, kemasan, dll.) dengan checkout yang otomatis membuat akun agar pesanan bisa dilacak sampai tiba.
 
-**Status: Fase 0.** Mockup interaktif sudah final, kerangka Laravel 13 sudah siap di-deploy. Halaman asli belum dibangun.
+**Status: Fase 1 berjalan.** Katalog (beranda, daftar produk dengan infinite load, detail, rekomendasi) dan keranjang berbasis sesi sudah ada di Laravel. Checkout, akun, pembayaran, dan tracking masih memakai mockup (Fase 2 dan 3).
 
 ## Isi repo
 
@@ -25,12 +25,31 @@ cp .env.example .env
 php artisan key:generate
 # buat database MySQL "cetakpro" lalu isi DB_* di .env
 # (atau ganti DB_CONNECTION=sqlite untuk percobaan cepat)
-php artisan migrate
-npm install && npm run build
+php artisan migrate --seed
 php artisan serve
 ```
 
-Buka `http://localhost:8000`. Selama Fase 0, halaman utama diarahkan ke `/mockup`.
+Buka `http://localhost:8000`. `--seed` mengisi data contoh yang sama dengan mockup (kategori, 48 produk, menu, kartu beranda, flash deal). Tampilan memakai CSS dan JS biasa di `public/`, jadi `npm install` dan `npm run build` belum diperlukan.
+
+Untuk menjalankan tes (memakai SQLite di memori):
+
+```bash
+php artisan test
+```
+
+### Halaman yang sudah ada
+
+| URL | Keterangan |
+|---|---|
+| `/` | Beranda: hero, flash deal, kategori, produk terlaris |
+| `/produk` | Daftar produk: filter kategori, cari, harga, urutan, infinite load |
+| `/produk/{slug}` | Detail: pilihan bahan, finishing, jumlah, harga langsung, upload desain, rekomendasi |
+| `/keranjang` | Keranjang: centang produk yang dibeli, hapus |
+| `/checkout` | Sementara halaman "segera hadir" |
+| `/masuk`, `/lacak` | Sementara diarahkan ke halaman yang sama di mockup |
+| `/mockup` | Mockup statis lengkap |
+
+Menu navbar dibaca dari tabel `menu_items`, kartu kategori beranda dari `home_tiles`, dan flash deal dari `flash_deals`, jadi semuanya bisa diatur dari panel admin nanti tanpa mengubah kode.
 
 > Setelah `composer install` pertama, **commit `composer.lock`** (repo ini belum menyertakannya) agar versi paket di server sama persis dengan di lokal.
 
@@ -52,8 +71,8 @@ Ringkasnya: clone repo di server, `composer install --no-dev`, isi `.env`, `php 
 
 ## Roadmap singkat
 
-1. **Fase 0** — mockup + kerangka Laravel (sekarang)
-2. **Fase 1** — katalog produk, varian (bahan × finishing × jumlah), keranjang
+1. **Fase 0** — mockup + kerangka Laravel (selesai)
+2. **Fase 1** — katalog produk, pilihan bahan × finishing × jumlah, keranjang (sekarang; formulir minta penawaran belum dipindahkan)
 3. **Fase 2** — checkout + akun otomatis, upload desain, payment gateway
 4. **Fase 3** — tracking pesanan, notifikasi email/WhatsApp, ongkir dan resi
 5. **Fase 4** — panel admin, laporan, optimasi performa dan SEO
