@@ -6,15 +6,27 @@ use App\Models\Order;
 use App\Models\Payment;
 
 /**
- * Kontrak adaptor payment gateway. Untuk Midtrans atau Xendit, buat kelas baru
- * yang mengimplementasikan ini, daftarkan di AppServiceProvider, lalu set
- * PAYMENT_GATEWAY di .env.
+ * Kontrak adaptor payment gateway. Adaptor baru dibuat dengan mengimplementasikan
+ * ini, didaftarkan di AppServiceProvider, lalu dipilih lewat PAYMENT_GATEWAY.
  */
 interface PaymentGateway
 {
     /** Nama adaptor, disimpan di kolom payments.gateway. */
     public function name(): string;
 
-    /** Membuat tagihan untuk pesanan dan mengembalikan catatan pembayarannya. */
+    /** true bila pelanggan memilih cara bayar di halaman milik gateway (bukan di checkout kita). */
+    public function isHosted(): bool;
+
+    /**
+     * Membuat tagihan untuk pesanan dan mengembalikan catatan pembayarannya.
+     *
+     * @throws PaymentGatewayException
+     */
     public function charge(Order $order): Payment;
+
+    /**
+     * Status terkini di sisi gateway: 'paid', 'expired', atau 'pending'.
+     * null bila gateway tidak mendukung pengecekan.
+     */
+    public function status(Order $order): ?string;
 }

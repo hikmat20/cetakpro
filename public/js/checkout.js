@@ -27,28 +27,87 @@
     $('#total').textContent = rupiah(d.subtotal - disc + c.price + d.fee);
   }
 
-  /* Kartu pilihan (kurir, pembayaran) */
-  ['kurir', 'bayar'].forEach(function (name) {
-    $$('input[name="' + name + '"]', form).forEach(function (r) {
-      r.addEventListener('change', function () {
-        $$('input[name="' + name + '"]', form).forEach(function (x) { x.closest('.opt').classList.toggle('on', x.checked); });
-        if (name === 'kurir') sum();
-      });
-    });
+  /* Kartu pilihan (kurir, pembayaran): delegasi supaya opsi kurir yang dimuat belakangan ikut bekerja */
+  form.addEventListener('change', function (e) {
+    var r = e.target;
+    if (!r || r.type !== 'radio' || (r.name !== 'kurir' && r.name !== 'bayar')) return;
+    $$('input[name="' + r.name + '"]', form).forEach(function (x) { x.closest('.opt').classList.toggle('on', x.checked); });
+    if (r.name === 'kurir') sum();
   });
 
-  /* Kota mengikuti provinsi */
+  /* Mode tarif tetap: kota mengikuti provinsi */
   var prov = $('#prov'), kota = $('#kota');
-  function fillCities() {
-    var list = d.regions[prov.value] || [];
-    var keep = kota.getAttribute('data-old') || kota.value;
-    kota.innerHTML = '<option value="">Pilih kota</option>' + list.map(function (c) {
-      return '<option' + (c === keep ? ' selected' : '') + '>' + c + '</option>';
-    }).join('');
-    kota.setAttribute('data-old', '');
+  if (!d.live) {
+    var fillCities = function () {
+      var list = d.regions[prov.value] || [];
+      var keep = kota.getAttribute('data-old') || kota.value;
+      kota.innerHTML = '<option value="">Pilih kota</option>' + list.map(function (c) {
+        return '<option' + (c === keep ? ' selected' : '') + '>' + c + '</option>';
+      }).join('');
+      kota.setAttribute('data-old', '');
+    };
+    prov.addEventListener('change', fillCities);
+    fillCities();
   }
-  prov.addEventListener('change', fillCities);
-  fillCities();
+
+  /* Mode RajaOngkir: cari lokasi, lalu muat opsi kurir */
+  if (d.live) {
+    var box = $('#lokasi'), list = $('#lokasi-list'), dest = $('#dest'), kur = $('#kur');
+    var timer = null, seq = 0, results = [];
+    var esc = function (t) { var x = document.createElement('div'); x.textContent = t; return x.innerHTML; };
+    var closeList = function () { list.hidden = true; box.setAttribute('aria-expanded', 'false'); };
+
+    var loadRates = function () {
+      if (!dest.value) return;
+      kur.innerHTML = '<p style="font-size:12px;color:var(--muted)">Menghitung ongkir…</p>';
+      fetch(d.urls.ongkir + '?dest=' + encodeURIComponent(dest.value), { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.j.data) { kur.innerHTML = '<p class="err">' + esc(res.j.message || 'Ongkir belum bisa dihitung.') + '</p>'; sum(); return; }
+          if (!res.j.data.length) { kur.innerHTML = '<p class="err">Tidak ada layanan kurir untuk lokasi ini.</p>'; sum(); return; }
+          var pick = res.j.data.some(function (o) { return o.code === d.oldKurir; }) ? d.oldKurir : res.j.data[0].code;
+          kur.innerHTML = res.j.data.map(function (o) {
+            return '<label class="opt' + (o.code === pick ? ' on' : '') + '"><input type="radio" name="kurir" value="' + esc(o.code) +
+              '" data-price="' + o.price + '" data-label="' + esc(o.label) + '"' + (o.code === pick ? ' checked' : '') +
+              '><span><b>' + esc(o.label) + '</b><small>' + esc(o.description) + '</small></span><b>' + rupiah(o.price) + '</b></label>';
+          }).join('');
+          sum();
+        })
+        .catch(function () { kur.innerHTML = '<p class="err">Ongkir belum bisa dihitung. Coba lagi.</p>'; sum(); });
+    };
+
+    var choose = function (i) {
+      var r = results[i]; if (!r) return;
+      dest.value = r.id; box.value = r.label;
+      $('#prov').value = r.province; $('#kota').value = r.city; $('#kec').value = r.district; $('#pos').value = r.zip;
+      closeList(); loadRates();
+    };
+
+    var render = function () {
+      if (!results.length) { list.innerHTML = '<li class="none">Lokasi tidak ditemukan</li>'; }
+      else list.innerHTML = results.map(function (r, i) { return '<li role="option" data-i="' + i + '">' + esc(r.label) + '</li>'; }).join('');
+      list.hidden = false; box.setAttribute('aria-expanded', 'true');
+    };
+
+    box.addEventListener('input', function () {
+      dest.value = '';
+      clearTimeout(timer);
+      var q = box.value.trim();
+      if (q.length < 3) { closeList(); return; }
+      timer = setTimeout(function () {
+        var mine = ++seq;
+        fetch(d.urls.lokasi + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (mine !== seq) return; results = j.data || []; if (j.message) { list.innerHTML = '<li class="none">' + esc(j.message) + '</li>'; list.hidden = false; return; } render(); })
+          .catch(function () { if (mine === seq) { list.innerHTML = '<li class="none">Pencarian gagal. Coba lagi.</li>'; list.hidden = false; } });
+      }, 300);
+    });
+    list.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(parseInt(li.getAttribute('data-i'), 10)); } });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('#lokasi, #lokasi-list')) closeList(); });
+
+    if (dest.value) { box.value = [$('#kec').value, $('#kota').value, $('#prov').value, $('#pos').value].filter(Boolean).join(', '); loadRates(); }
+  }
 
   /* Kode promo */
   var msg = $('#pmsg'), btn = $('#usep'), promo = $('#promo');

@@ -17,11 +17,6 @@ class OrderService
 {
     public function __construct(private PaymentGateway $gateway) {}
 
-    public static function courier(string $code): ?array
-    {
-        return collect(config('shop.couriers'))->firstWhere('code', $code);
-    }
-
     /** Persen diskon untuk kode promo, atau null bila kode tidak dikenal. */
     public static function promoPercent(?string $code): ?int
     {
@@ -36,12 +31,11 @@ class OrderService
      * @param  Collection<int, array<string, mixed>>  $items  baris keranjang terpilih
      * @return array{subtotal:int, discount:int, shipping:int, fee:int, total:int}
      */
-    public static function quote(Collection $items, string $courierCode, ?string $promo = null): array
+    public static function quote(Collection $items, int $shipping, ?string $promo = null): array
     {
         $subtotal = (int) $items->sum('price');
         $percent = self::promoPercent($promo) ?? 0;
         $discount = (int) round($subtotal * $percent / 100);
-        $shipping = (int) (self::courier($courierCode)['price'] ?? 0);
         $fee = (int) config('shop.service_fee');
 
         return [
@@ -65,8 +59,8 @@ class OrderService
             throw ValidationException::withMessages(['items' => 'Pilih produk di keranjang terlebih dahulu.']);
         }
 
-        $courier = self::courier($data['kurir']);
-        $quote = self::quote($items, $data['kurir'], $data['promo'] ?? null);
+        $courier = $data['shipping'];
+        $quote = self::quote($items, (int) $courier['price'], $data['promo'] ?? null);
 
         $order = DB::transaction(function () use ($user, $items, $data, $courier, $quote) {
             $order = Order::create([
@@ -81,13 +75,15 @@ class OrderService
                 'promo_code' => $quote['discount'] > 0 ? strtoupper(trim($data['promo'])) : null,
                 'courier_code' => $courier['code'],
                 'courier_label' => $courier['label'],
-                'payment_method' => $data['bayar'],
+                'payment_method' => $data['bayar'] ?? 'invoice',
                 'recipient_name' => $data['penerima'],
                 'recipient_phone' => $data['hp'],
                 'province' => $data['prov'],
                 'city' => $data['kota'],
                 'district' => $data['kec'],
                 'postal_code' => $data['pos'],
+                'destination_id' => $data['destination'] ?? null,
+                'weight' => $data['weight'] ?? null,
                 'address' => $data['almt'],
                 'expires_at' => now()->addHours((int) config('shop.payment_expiry_hours')),
             ]);
@@ -148,15 +144,44 @@ class OrderService
             ->where('expires_at', '<', now())
             ->get()
             ->each(function (Order $order) use (&$count) {
-                DB::transaction(function () use ($order, &$count) {
-                    $order->update(['status' => Order::EXPIRED]);
-                    $order->payment?->update(['status' => 'expired']);
-                    $this->log($order, Order::EXPIRED, 'Pembayaran kedaluwarsa', 'Batas waktu pembayaran terlewati.');
+                if ($this->expire($order)) {
                     $count++;
-                });
+                }
             });
 
         return $count;
+    }
+
+    /** Menandai satu pesanan kedaluwarsa. Hanya berlaku untuk pesanan yang masih menunggu bayar. */
+    public function expire(Order $order): bool
+    {
+        return DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $order->isPending()) {
+                return false;
+            }
+
+            $order->update(['status' => Order::EXPIRED]);
+            $order->payment?->update(['status' => 'expired']);
+            $this->log($order, Order::EXPIRED, 'Pembayaran kedaluwarsa', 'Batas waktu pembayaran terlewati.');
+
+            return true;
+        });
+    }
+
+    /** Menyamakan status dengan gateway (tombol "Cek status" dan pengaman bila webhook terlambat). */
+    public function syncWithGateway(Order $order): ?string
+    {
+        $status = $this->gateway->status($order);
+
+        match ($status) {
+            'paid' => $this->markPaid($order),
+            'expired' => $this->expire($order),
+            default => null,
+        };
+
+        return $status;
     }
 
     private function log(Order $order, string $status, string $title, ?string $note = null): void

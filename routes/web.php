@@ -26,6 +26,8 @@ Route::post('/keranjang/{id}/hapus', [CartController::class, 'remove'])->name('c
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/checkout/promo', [CheckoutController::class, 'promo'])->name('checkout.promo');
+Route::get('/checkout/lokasi', [CheckoutController::class, 'locations'])->middleware('throttle:40,1')->name('checkout.locations');
+Route::get('/checkout/ongkir', [CheckoutController::class, 'rates'])->middleware('throttle:40,1')->name('checkout.rates');
 
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
@@ -35,6 +37,7 @@ Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->group(function () {
     Route::get('/pembayaran/{order:number}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::post('/pembayaran/{order:number}/cek', [PaymentController::class, 'check'])->middleware('throttle:20,1')->name('payments.check');
     Route::post('/pembayaran/{order:number}/simulasi', [PaymentController::class, 'simulate'])->name('payments.simulate');
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order:number}', [OrderController::class, 'show'])->name('orders.show');
@@ -44,6 +47,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/lacak', fn () => redirect()->route(auth()->check() ? 'orders.index' : 'login'))->name('tracking');
 
 Route::post('/webhook/pembayaran', [WebhookController::class, 'payment'])->name('webhook.payment');
+Route::post('/webhook/xendit', [WebhookController::class, 'xendit'])->name('webhook.xendit');
 
 /*
 |--------------------------------------------------------------------------

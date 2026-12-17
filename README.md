@@ -52,6 +52,26 @@ Pesanan yang belum dibayar 24 jam otomatis menjadi kedaluwarsa lewat `php artisa
 
 Kode promo contoh: `CETAKBARU` (10%). Daftar kurir, bank, provinsi/kota, dan biaya ada di `config/shop.php`.
 
+### Xendit dan RajaOngkir
+
+Keduanya dipilih lewat `.env`. Bawaannya tetap simulasi dan tarif tetap, jadi proyek jalan tanpa akun apa pun.
+
+**Xendit** (Invoice, halaman bayar Xendit memuat VA, QRIS, e-wallet, dan kartu):
+1. Ambil *Secret key* (mode Test dulu) di Dashboard Xendit, Settings, API Keys.
+2. Di Settings, Webhooks, isi URL callback **Invoice paid** dan **Invoice expired** dengan `https://domain-anda/webhook/xendit`, dan aktifkan notifikasi invoice kedaluwarsa. Salin *Verification token*.
+3. `.env`: `PAYMENT_GATEWAY=xendit`, `XENDIT_SECRET_KEY=...`, `XENDIT_CALLBACK_TOKEN=...`, `SIMULATE_PAYMENT=false`.
+4. Webhook butuh URL publik. Saat uji di lokal pakai tunnel (misalnya `ngrok http 8000`), atau andalkan tombol **"Saya sudah bayar, cek status"** di halaman pembayaran, yang menanyakan status invoice langsung ke Xendit.
+
+Xendit tidak menandatangani isi webhook. Pengirim diverifikasi lewat header `x-callback-token`, dan nominal yang dibayar dicocokkan dengan total pesanan sebelum pesanan dilunasi.
+
+**RajaOngkir** (Komerce, `rajaongkir.komerce.id`):
+1. Ambil API key di dashboard RajaOngkir/Komerce.
+2. Cari ID lokasi toko Anda: `GET https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=NAMA KECAMATAN` dengan header `key`. Pakai `id`-nya sebagai `RAJAONGKIR_ORIGIN`.
+3. `.env`: `SHIPPING_PROVIDER=rajaongkir`, `RAJAONGKIR_API_KEY=...`, `RAJAONGKIR_ORIGIN=...`, `RAJAONGKIR_COURIERS=jne,sicepat,jnt`.
+4. Di checkout, pelanggan mencari kecamatan atau kode pos, lalu daftar kurir dan tarif muncul. Harga selalu dihitung ulang di server.
+
+Berat dihitung dari `shop.default_weight` (500 g per produk) atau `options.weight` pada kategori (gram). Atur per kategori agar ongkir lebih akurat.
+
 ### Halaman yang sudah ada
 
 | URL | Keterangan |

@@ -11,7 +11,7 @@ Dokumen ini merangkum arah teknis. Bagian yang bertanda **(pilihan)** belum fina
 | Database | MySQL 8 (atau MariaDB) |
 | Cache, sesi, antrean | Database dulu, pindah ke Redis saat trafik naik |
 | Pencarian | Pencarian MySQL dulu; Meilisearch bila katalog besar **(pilihan)** |
-| Panel admin | Filament |
+| Panel admin | Blade biasa (layout dan CSS sama dengan toko), di `/admin` |
 | File desain | Disk `local` dulu, lalu S3 / Cloudflare R2 |
 | Pembayaran | Midtrans atau Xendit (VA, QRIS, e-wallet, kartu) **(pilihan)** |
 | Ongkir & resi | RajaOngkir atau Biteship **(pilihan)** |
@@ -47,7 +47,7 @@ Setelah pesanan dibuat, hanya item yang dipilih yang dipindah ke `order_items`; 
 
 Menu di navbar dan footer diatur admin dari panel, bukan ditulis di kode, dan **terpisah dari kategori**. Kartu kategori di beranda dan filter di halaman produk membaca tabel `categories`; navbar membaca `menu_items`. Dengan begitu nama menu boleh berbeda dari nama kategori (misalnya "Promo" atau "Tentang Kami").
 
-Kolom `menu_items`: `parent_id` (untuk submenu), `label`, `type` (`category`, `page`, `url`), `category_id` atau `url`, `location` (`header`, `footer`), `sort_order`, `is_active`, `open_in_new_tab`. Admin mengurutkan lewat drag-and-drop di Filament. Hasil menu di-cache dan cache dihapus saat admin menyimpan.
+Kolom `menu_items`: `parent_id` (untuk submenu), `label`, `type` (`category`, `page`, `url`), `category_id` atau `url`, `location` (`header`, `footer`), `sort_order`, `is_active`, `open_in_new_tab`. Admin mengurutkan lewat halaman pengaturan menu di panel admin Blade. Hasil menu di-cache dan cache dihapus saat admin menyimpan.
 
 ## Yang sudah dibangun (Fase 1)
 
@@ -80,7 +80,7 @@ Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain dise
 
 **Fase 3 — Pesanan dan pengiriman.** Halaman tracking dan riwayat pesanan, perhitungan ongkir, input resi, notifikasi email dan WhatsApp, invoice PDF.
 
-**Fase 4 — Admin dan penguatan.** Panel Filament (produk, pesanan, status produksi, persetujuan desain), laporan, cache dan indeks database, backup otomatis, pemantauan error.
+**Fase 4 — Admin dan penguatan.** Panel admin Blade (produk, pesanan, status produksi, persetujuan desain), laporan, cache dan indeks database, backup otomatis, pemantauan error.
 
 ## Keputusan yang masih terbuka
 
@@ -97,3 +97,12 @@ Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain dise
 - **Pembayaran**: antarmuka `PaymentGateway`, adapter `SimulatedGateway`. `OrderService::markPaid` idempoten (aman bila webhook dikirim berulang). Webhook diverifikasi HMAC.
 - **Kedaluwarsa**: `orders:expire` tiap 5 menit.
 - **Belum**: Midtrans/Xendit sungguhan, ongkir dan resi sungguhan (RajaOngkir/Biteship), formulir minta penawaran, tracking produksi lanjutan (Fase 3). Upload file desain sudah tersimpan di keranjang; pemindahan file ke pesanan masih berupa nama file.
+
+## Xendit dan RajaOngkir
+
+- `PaymentGateway` punya `isHosted()`, `charge()`, dan `status()`. `XenditGateway` membuat Invoice (`external_id` = nomor pesanan), pelanggan membayar di halaman Xendit. Callback di `POST /webhook/xendit` diverifikasi `x-callback-token` (`hash_equals`) dan nominalnya dicocokkan. `markPaid` dan `expire` idempoten.
+- Kegagalan Xendit saat checkout membatalkan seluruh transaksi (akun baru, pesanan, keranjang tidak berubah) dan pelanggan melihat pesan ramah.
+- `ShippingProvider` (`StaticShipping`, `RajaOngkirShipping`). Mode live: pencarian destinasi di-cache 1 hari, tarif 10 menit, satu permintaan per kurir. Kurir tanpa tarif dilewati. Bila API mati, checkout menolak dengan pesan, bukan membuat pesanan dengan ongkir 0.
+- Pesanan menyimpan `destination_id` dan `weight` untuk keperluan resi dan pengiriman nanti.
+- Belum dicoba ke API sungguhan (butuh kunci). Yang diuji: perilaku dengan respons tiruan (`Http::fake`).
+- Panel admin akan memakai Blade biasa, bukan Filament.

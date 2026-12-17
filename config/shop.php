@@ -49,6 +49,26 @@ return [
      * "midtrans" atau "xendit" setelah adaptornya dibuat.
      */
     'gateway' => env('PAYMENT_GATEWAY', 'simulated'),
+
+    // Xendit (pembayaran lewat Invoice: halaman bayar Xendit memuat VA, QRIS, e-wallet, kartu).
+    'xendit' => [
+        'secret_key' => env('XENDIT_SECRET_KEY'),
+        'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
+        'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
+    ],
+
+    /*
+     * Ongkir. "static" memakai tarif tetap di atas; "rajaongkir" memakai API
+     * RajaOngkir (Komerce). Origin adalah ID lokasi toko dari pencarian destinasi.
+     */
+    'shipping' => env('SHIPPING_PROVIDER', 'static'),
+    'default_weight' => 500, // gram per produk di keranjang; bisa diubah per kategori (options.weight)
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
+        'origin' => env('RAJAONGKIR_ORIGIN'),
+        'couriers' => env('RAJAONGKIR_COURIERS', 'jne,sicepat,jnt'),
+    ],
     'simulate_payment' => (bool) env('SIMULATE_PAYMENT', env('APP_ENV') !== 'production'),
     'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
 ];

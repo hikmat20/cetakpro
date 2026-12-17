@@ -13,6 +13,16 @@ class SimulatedGateway implements PaymentGateway
         return 'simulated';
     }
 
+    public function isHosted(): bool
+    {
+        return false;
+    }
+
+    public function status(Order $order): ?string
+    {
+        return null;
+    }
+
     public function charge(Order $order): Payment
     {
         return Payment::create([

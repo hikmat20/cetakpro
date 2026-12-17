@@ -7,7 +7,7 @@
     $paid = ! $order->isPending() && $order->status !== 'expired' && $order->status !== 'cancelled';
     $closed = in_array($order->status, ['expired', 'cancelled'], true);
     $how = [
-        'Buka aplikasi atau situs pembayaran sesuai metode yang Anda pilih ('.(config('shop.payment_methods.'.$order->payment_method.'.label')).').',
+        'Buka aplikasi atau situs pembayaran sesuai metode yang Anda pilih ('.(config('shop.payment_methods.'.$order->payment_method.'.label', 'Xendit')).').',
         'Masukkan nomor atau kode pembayaran yang tertera, lalu periksa nama penerima: CetakPro.',
         'Masukkan nominal '.\App\Support\Format::rupiah($order->total).' persis seperti tertera, lalu konfirmasi transaksi.',
         'Simpan bukti pembayaran. Status pesanan berubah otomatis setelah pembayaran terverifikasi.',
@@ -24,7 +24,12 @@
 <div class="co-main"><div class="co-l">
 @if ($order->isPending())
 <section class="box" id="mbox">
-@if ($order->payment_method === 'va')
+@if ($hosted)
+<h2 style="font-size:18.5px;font-weight:700">Bayar lewat Xendit</h2>
+<p style="font-size:12.5px;line-height:1.6;color:var(--text)">Pilih Virtual Account bank, QRIS, e-wallet, atau kartu di halaman pembayaran Xendit. Pesanan Anda diproses otomatis begitu pembayaran terkonfirmasi.</p>
+@if ($invoiceUrl)<a class="btn btn-red" href="{{ $invoiceUrl }}" style="padding:14.5px 17.5px;font-size:14.5px">Bayar Sekarang</a>@endif
+<form method="post" action="{{ route('payments.check', $order) }}">@csrf<button class="btn btn-line" type="submit" style="width:100%">Saya sudah bayar, cek status</button></form>
+@elseif ($order->payment_method === 'va')
 @php($va = \App\Services\Payment\SimulatedGateway::vaNumber($order, $bank))
 <h2 style="font-size:18.5px;font-weight:700">Transfer Bank (Virtual Account)</h2>
 <div><span class="lbl" style="font-size:11.5px">Pilih bank</span><div class="pills">
