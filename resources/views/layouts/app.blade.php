@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>@yield('title', 'CetakPro — Digital Printing Online')</title>
 <meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
@@ -23,7 +24,14 @@
 <button class="sbtn" aria-label="Cari">@include('partials.icon', ['name' => 'search', 'size' => 20])</button>
 </form>
 <div class="acts">
+@auth
+<div class="um"><a class="acct" id="acct" href="{{ route('orders.index') }}" aria-haspopup="menu" aria-expanded="false"><span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span class="nm">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</span></a>
+<div class="umenu" id="umenu" role="menu" hidden><div class="umh"><b>{{ auth()->user()->name }}</b><span>{{ auth()->user()->email }}</span></div>
+<a href="{{ route('orders.index') }}" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Pesanan saya</a>
+<form method="post" action="{{ route('logout') }}">@csrf<button type="submit" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Keluar</button></form></div></div>
+@else
 <div class="um"><a class="acct guest" id="acct" href="{{ route('login') }}">@include('partials.icon', ['name' => 'user', 'size' => 20])<span class="nm">Masuk</span></a></div>
+@endauth
 <a class="cartb" href="{{ route('cart.index') }}" aria-label="Keranjang">@include('partials.icon', ['name' => 'cart', 'size' => 22])<span id="cbadge">{{ $cartCount }}</span></a>
 <button class="menu-btn" id="mbtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">@include('partials.icon', ['name' => 'menu', 'size' => 22])</button>
 </div>

@@ -88,3 +88,12 @@ Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain dise
 - Payment gateway (Midtrans atau Xendit) dan penyedia ongkir.
 - Apakah tim desain perlu fitur "minta bantuan desain" sebagai produk jasa tersendiri.
 - Pajak (PPN) dan format invoice.
+
+## Fase 2: yang sudah dibangun
+
+- **Checkout satu halaman** (`CheckoutController`): hanya produk yang dicentang di keranjang. Harga, ongkir, promo, dan total dihitung ulang di server (`OrderService::quote`), angka di browser hanya tampilan.
+- **Akun otomatis**: tamu mengisi nama, email (unik), WhatsApp, dan kata sandi; akun dibuat dalam transaksi yang sama dengan pesanan, lalu langsung masuk. Email yang sudah terdaftar diminta masuk dulu.
+- **Pesanan**: tabel `orders`, `order_items` (salinan nama, spesifikasi, harga saat dibeli), `payments`, `order_status_logs`. Nomor `CP-TTTT-NNNN`.
+- **Pembayaran**: antarmuka `PaymentGateway`, adapter `SimulatedGateway`. `OrderService::markPaid` idempoten (aman bila webhook dikirim berulang). Webhook diverifikasi HMAC.
+- **Kedaluwarsa**: `orders:expire` tiap 5 menit.
+- **Belum**: Midtrans/Xendit sungguhan, ongkir dan resi sungguhan (RajaOngkir/Biteship), formulir minta penawaran, tracking produksi lanjutan (Fase 3). Upload file desain sudah tersimpan di keranjang; pemindahan file ke pesanan masih berupa nama file.

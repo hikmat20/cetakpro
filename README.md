@@ -37,6 +37,21 @@ Untuk menjalankan tes (memakai SQLite di memori):
 php artisan test
 ```
 
+### Pembayaran (Fase 2)
+
+Gateway masih **simulasi**: tidak ada uang sungguhan yang bergerak. Pengaturan di `.env`:
+
+| Variabel | Fungsi |
+|---|---|
+| `SIMULATE_PAYMENT` | `true` menampilkan tombol "Saya Sudah Bayar (uji coba)". Matikan di produksi (`false`). |
+| `PAYMENT_WEBHOOK_SECRET` | Kunci HMAC-SHA256 untuk webhook. Kosong berarti webhook mati (503). |
+| `PAYMENT_GATEWAY` | `simulated`. Midtrans atau Xendit nanti cukup menambah satu kelas yang mengimplementasi `App\Services\Payment\PaymentGateway`. |
+| `QUEUE_CONNECTION` | Email konfirmasi pesanan masuk antrean. Jalankan `php artisan queue:work` (atau pakai `sync` saat uji lokal). |
+
+Pesanan yang belum dibayar 24 jam otomatis menjadi kedaluwarsa lewat `php artisan orders:expire`, dijadwalkan tiap 5 menit. Di server tambahkan cron: `* * * * * cd /path && php artisan schedule:run >> /dev/null 2>&1`.
+
+Kode promo contoh: `CETAKBARU` (10%). Daftar kurir, bank, provinsi/kota, dan biaya ada di `config/shop.php`.
+
 ### Halaman yang sudah ada
 
 | URL | Keterangan |
@@ -45,8 +60,12 @@ php artisan test
 | `/produk` | Daftar produk: filter kategori, cari, harga, urutan, infinite load |
 | `/produk/{slug}` | Detail: pilihan bahan, finishing, jumlah, harga langsung, upload desain, rekomendasi |
 | `/keranjang` | Keranjang: centang produk yang dibeli, hapus |
-| `/checkout` | Sementara halaman "segera hadir" |
-| `/masuk`, `/lacak` | Sementara diarahkan ke halaman yang sama di mockup |
+| `/checkout` | Satu halaman: produk terpilih, pengiriman, metode bayar, data pembeli (akun dibuat otomatis), ringkasan biaya, kode promo |
+| `/pembayaran/{no}` | Instruksi bayar (VA, QRIS, e-wallet, kartu), hitung mundur 24 jam |
+| `/pesanan`, `/pesanan/{no}` | Daftar dan detail pesanan milik akun yang masuk |
+| `/masuk`, `/keluar` | Login dan logout |
+| `/lacak` | Ke `/pesanan` bila sudah masuk, selain itu ke `/masuk` |
+| `POST /webhook/pembayaran` | Callback gateway, ditandatangani HMAC (`X-Signature`) |
 | `/mockup` | Mockup statis lengkap |
 
 Menu navbar dibaca dari tabel `menu_items`, kartu kategori beranda dari `home_tiles`, dan flash deal dari `flash_deals`, jadi semuanya bisa diatur dari panel admin nanti tanpa mengubah kode.
@@ -72,8 +91,8 @@ Ringkasnya: clone repo di server, `composer install --no-dev`, isi `.env`, `php 
 ## Roadmap singkat
 
 1. **Fase 0** — mockup + kerangka Laravel (selesai)
-2. **Fase 1** — katalog produk, pilihan bahan × finishing × jumlah, keranjang (sekarang; formulir minta penawaran belum dipindahkan)
-3. **Fase 2** — checkout + akun otomatis, upload desain, payment gateway
+2. **Fase 1** — katalog produk, pilihan bahan × finishing × jumlah, keranjang (selesai; formulir minta penawaran belum dipindahkan)
+3. **Fase 2** — checkout + akun otomatis, pembayaran (gateway simulasi), daftar pesanan (sekarang; Midtrans/Xendit dan ongkir sungguhan belum dipilih)
 4. **Fase 3** — tracking pesanan, notifikasi email/WhatsApp, ongkir dan resi
 5. **Fase 4** — panel admin, laporan, optimasi performa dan SEO
 

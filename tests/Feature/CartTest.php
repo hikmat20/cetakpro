@@ -81,12 +81,12 @@ class CartTest extends TestCase
         $this->assertSame(Product::where('slug', 'kaos-dtf')->value('id'), $selected->first()['product_id']);
     }
 
-    public function test_checkout_tanpa_produk_terpilih_kembali_ke_keranjang(): void
+    public function test_checkout_tanpa_produk_terpilih_menampilkan_pesan_kosong(): void
     {
-        $this->get('/checkout')->assertRedirect('/keranjang');
+        $this->get('/checkout')->assertOk()->assertSee('Keranjang Anda masih kosong');
 
         $this->add('kartu-nama');
-        $this->get('/checkout')->assertOk()->assertSee('Checkout segera hadir');
+        $this->get('/checkout')->assertOk()->assertSee('Checkout')->assertSee('Kartu Nama Premium');
     }
 
     public function test_upload_file_desain(): void

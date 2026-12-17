@@ -188,3 +188,17 @@
     refresh();
   }
 })();
+
+/* Menu akun (pengguna masuk): buka dengan klik, tutup dengan klik di luar atau Esc */
+(function () {
+  var acct = document.getElementById('acct'), menu = document.getElementById('umenu');
+  if (!acct || !menu) return;
+  var close = function () { menu.hidden = true; acct.setAttribute('aria-expanded', 'false'); };
+  acct.addEventListener('click', function (e) {
+    e.preventDefault();
+    menu.hidden = !menu.hidden;
+    acct.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.um')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
