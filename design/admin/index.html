@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CetakPro Admin</title>
-<meta name="claude:search" content="Mockup panel admin toko percetakan digital berbahasa Indonesia. Pengelola melihat dashboard penjualan, memproses pesanan dan status produksi, memeriksa file desain, mengelola produk, kategori, menu navbar, kode promo, dan pengaturan pembayaran serta ongkir. Tampilan sidebar biru tua dengan tabel dan kartu ringkas. Mirip dashboard e-commerce atau back office toko online.">
+<meta name="claude:search" content="Mockup panel admin toko percetakan digital berbahasa Indonesia. Pengelola melihat dashboard penjualan, memproses pesanan dan status produksi, memeriksa file desain, mengelola produk, kategori, menu navbar, kode promo, checklist dan skor SEO tiap halaman, serta pengaturan pembayaran dan ongkir. Tampilan sidebar biru tua dengan tabel dan kartu ringkas. Mirip dashboard e-commerce atau back office toko online.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +74,15 @@ label.l{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin
 .mbg{position:fixed;inset:0;background:rgba(15,27,61,.55);display:grid;place-items:center;z-index:30;padding:16px}.modal{background:var(--card);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:40;font-size:12.5px}.toast.show{opacity:1;transform:translateX(-50%)}
 .note{font-size:11.5px;color:var(--muted)}.mt{margin-top:14px}.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp-b{justify-content:space-between}
+.seo-score{display:inline-grid;place-items:center;min-width:38px;height:38px;border-radius:50%;font-weight:700;font-size:13px;border:3px solid currentColor;padding:0 4px}
+.seo-score.ok{color:var(--ok);background:var(--ok-l)}.seo-score.warn{color:var(--warn);background:var(--warn-l)}.seo-score.bad{color:var(--bad);background:var(--bad-l)}
+.seo-list{list-style:none;margin:0;padding:0}.seo-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}.seo-list li:last-child{border-bottom:0}.seo-list b{font-weight:500;color:var(--ink)}.seo-list small{display:block;color:var(--muted)}
+.seo-list i{flex:none;width:18px;height:18px;border-radius:50%;margin-top:1px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.seo-list li.ok i{background:var(--ok)}.seo-list li.ok i::after{content:"✓"}.seo-list li.warn i{background:#D99A00}.seo-list li.warn i::after{content:"!"}.seo-list li.bad i{background:var(--bad)}.seo-list li.bad i::after{content:"×"}
+.serp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--bg)}.serp small{display:block;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}.serp b{display:block;color:#1A0DAB;font-size:16px;font-weight:500;margin:2px 0;overflow-wrap:anywhere}.serp p{margin:0;font-size:12.5px;overflow-wrap:anywhere}
+:root[data-theme=dark] .serp b{color:#8AB4F8}@media (prefers-color-scheme:dark){:root:not([data-theme]) .serp b{color:#8AB4F8}}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.ok{background:var(--ok)}.dots i.warn{background:#D99A00}.dots i.bad{background:var(--bad)}
+.cnt{font-weight:400;color:var(--muted);margin-left:4px}
 .sbg{display:none}
 @media (max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.tl-lbl{display:none}}
@@ -147,8 +156,8 @@ var promos = [{ code:'CETAKBARU', pct:10, min:0, used:38, on:true, until:'31 Des
 var settings = { shop:'CetakPro', wa:'0812 3456 7890', origin:'31555', originLabel:'Cibiru, Bandung, Jawa Barat', couriers:{jne:true,sicepat:true,jnt:true,tiki:false,anteraja:false}, fee:2500, expiry:24 };
 
 /* ---------- ikon dan rute ---------- */
-var IC = { home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', tag:'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01', list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', menu:'M4 6h16M4 12h10M4 18h16', gift:'M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', cog:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
-var NAV = [['dashboard','Dashboard','home'],['pesanan','Pesanan','list'],['produk','Produk','box'],['kategori','Kategori & Opsi','tag'],['menu','Menu Navbar','menu'],['promo','Kode Promo','gift'],['pengaturan','Pengaturan','cog']];
+var IC = { seo:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M8 11l2 2 4-4', home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', tag:'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01', list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', menu:'M4 6h16M4 12h10M4 18h16', gift:'M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', cog:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
+var NAV = [['dashboard','Dashboard','home'],['pesanan','Pesanan','list'],['produk','Produk','box'],['kategori','Kategori & Opsi','tag'],['menu','Menu Navbar','menu'],['promo','Kode Promo','gift'],['seo','SEO','seo'],['pengaturan','Pengaturan','cog']];
 var filter = 'all', q = '', pq = '', pcat = '';
 
 function route() { var h = location.hash.replace(/^#\/?/, '') || 'dashboard'; var p = h.split('/'); return { page: p[0], id: p[1] }; }
@@ -267,7 +276,7 @@ function simpleForm(title, fields, key) {
 /* ---------- render dan event ---------- */
 function render() {
   var r = route(); if (!V[r.page]) r.page = 'dashboard';
-  renderNav(r.page); $('#view').innerHTML = V[r.page](r.id); document.title = 'CetakPro Admin';
+  renderNav(r.page); $('#view').innerHTML = V[r.page](r.id); document.title = 'CetakPro Admin'; paintSeo();
   $('#side').classList.remove('open'); $('#sbg').classList.remove('open'); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
@@ -329,12 +338,103 @@ document.addEventListener('click', function (e) {
   }
   var a = g('data-act'); if (!a) return;
   e.preventDefault();
-  var msg = { ekspor: 'Ekspor CSV disiapkan di versi Laravel', unduh: 'File desain diunduh (contoh)', cek: 'Status di Xendit: masih menunggu pembayaran', keluar: 'Anda keluar (contoh)', 'simpan-kat': 'Kategori tersimpan', 'simpan-set': 'Pengaturan tersimpan', 'ganti-sandi': 'Tautan ganti sandi dikirim ke email (contoh)' };
+  var msg = { ekspor: 'Ekspor CSV disiapkan di versi Laravel', unduh: 'File desain diunduh (contoh)', cek: 'Status di Xendit: masih menunggu pembayaran', keluar: 'Anda keluar (contoh)', 'simpan-kat': 'Kategori tersimpan', 'simpan-set': 'Pengaturan tersimpan', 'ganti-sandi': 'Tautan ganti sandi dikirim ke email (contoh)', sitemap: 'Sitemap: cetakpro.id/sitemap.xml (contoh)', 'simpan-seo': 'SEO tersimpan' };
   if (msg[a]) toast(msg[a]);
   if (a === 'produk-baru') prodForm();
   if (a === 'menu-baru') { simpleForm('Tambah menu', [['label', 'Label menu', 'Contoh: Promo'], ['type', 'Jenis', '', [['url', 'Tautan'], ['category', 'Kategori']]], ['cat', 'Kategori (bila jenis Kategori)', '', cats.map(function (c) { return [c.slug, c.name]; })], ['url', 'Alamat tautan (bila jenis Tautan)', '/produk?promo=1']], 'menu'); }
   if (a === 'promo-baru') simpleForm('Buat kode promo', [['code', 'Kode', 'AKHIRTAHUN'], ['pct', 'Diskon (%)', '10'], ['min', 'Minimal belanja (Rp)', '0']], 'promo');
   if (a === 'qty-baru') simpleForm('Tambah jumlah', [['label', 'Label jumlah', '10 box (1000)'], ['mult', 'Pengali harga', '8']], 'qty');
+});
+
+/* ---------- SEO (aturan sama dengan App\Support\Seo) ---------- */
+var LONG = 'Kartu nama premium dicetak di art carton 260 gsm dengan tinta full color yang tajam dan tidak mudah luntur. Pilih laminasi doff untuk kesan elegan atau glossy agar warna lebih hidup. Setiap file diperiksa tim desain kami sebelum naik cetak, gratis. Cocok untuk profesional, UMKM, dan kebutuhan kantor. Pesan mulai satu box isi 100 lembar, produksi 1 sampai 2 hari kerja, lalu dikirim ke seluruh Indonesia dengan kurir pilihan Anda.';
+var seoPages = [
+ { id:'home', group:'Halaman', name:'Beranda', path:'/', slug:'', meta:'Percetakan Online Murah dan Cepat — CetakPro', desc:'Cetak kartu nama, brosur, stiker, banner, kaos, dan undangan online. Cek file gratis, harga langsung tampil, kirim ke seluruh Indonesia.', kw:'percetakan online', auto:'CetakPro — Digital Printing Online', content:null },
+ { id:'produk', group:'Halaman', name:'Semua Produk', path:'/produk', slug:'produk', meta:'', desc:'', kw:'', auto:'Semua Produk Cetak — CetakPro', autoDesc:'Pilih produk cetak: kartu nama, brosur, stiker, banner, kaos, dan undangan. Harga langsung tampil sesuai bahan dan jumlah.', content:null }
+];
+cats.forEach(function (c) { seoPages.push({ id:'k-' + c.slug, group:'Kategori', name:c.name, path:'/produk?kategori=' + c.slug, slug:c.slug, meta:c.slug === 'kartu-nama' ? 'Cetak Kartu Nama Online, Mulai Rp 45 Ribu — CetakPro' : '', desc:'', kw:c.slug === 'kartu-nama' ? 'kartu nama' : '', auto:c.name + ' — CetakPro', autoDesc:'Cetak ' + c.name.toLowerCase() + ' dengan pilihan bahan dan finishing.', content:'Cetak ' + c.name.toLowerCase() + ' dengan pilihan bahan dan finishing lengkap, cek file gratis, dan produksi cepat.' }); });
+prods.forEach(function (p, i) {
+  var slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var good = i === 0, mid = i === 2 || i === 8;
+  seoPages.push({ id:'p-' + p.id, group:'Produk', name:p.name, path:'/produk/' + slug, slug:slug,
+    meta: good ? 'Cetak Kartu Nama Premium, Harga Mulai 45 Ribu' : mid ? p.name + ' Murah dan Cepat' : (i === 4 || i === 5 ? 'Stiker Custom Murah — CetakPro' : ''),
+    desc: good ? 'Cetak kartu nama premium di CetakPro: art carton 260 gsm, laminasi doff atau glossy, cek file gratis, dan kirim ke seluruh Indonesia.' : mid ? 'Pesan ' + p.name.toLowerCase() + ' online, harga langsung tampil.' : '',
+    kw: good ? 'kartu nama premium' : mid ? p.name.toLowerCase() : '', auto:p.name + ' — CetakPro', autoDesc:'Cetak ' + p.name.toLowerCase() + ' dengan pilihan bahan dan finishing.',
+    content: good ? LONG : mid ? LONG.slice(0, 200) : 'Produk cetak berkualitas.', image:true, alt:good ? 'Kartu nama premium laminasi doff' : '' });
+});
+function seoChecks(p) {
+  var title = p.meta || p.auto, desc = p.desc || p.autoDesc || '', kw = (p.kw || '').toLowerCase().trim(), c = [];
+  var add = function (k, l, st, h) { c.push({ k:k, l:l, st:st, h:h || '' }); };
+  var tl = title.length, st = tl >= 30 && tl <= 60 ? 'ok' : (tl > 0 && tl <= 70 ? 'warn' : 'bad'); if (!p.meta && st === 'ok') st = 'warn';
+  add('title', 'Judul SEO 30–60 karakter', st, tl + ' karakter' + (!p.meta ? ', masih judul otomatis' : ''));
+  var dl = desc.length; st = dl >= 120 && dl <= 160 ? 'ok' : (dl >= 70 && dl <= 180 ? 'warn' : 'bad'); if (!p.desc && st === 'ok') st = 'warn';
+  add('desc', 'Meta deskripsi 120–160 karakter', st, (dl ? dl + ' karakter' : 'kosong') + (!p.desc && dl ? ', masih otomatis' : ''));
+  if (!kw) add('kw', 'Kata kunci utama diisi', 'bad', 'Kata yang dicari calon pembeli, misalnya "cetak kartu nama"');
+  else {
+    add('kw', 'Kata kunci utama diisi', 'ok', '"' + p.kw + '"');
+    add('kwt', 'Kata kunci ada di judul', title.toLowerCase().indexOf(kw) >= 0 ? 'ok' : 'bad');
+    add('kwd', 'Kata kunci ada di deskripsi', desc.toLowerCase().indexOf(kw) >= 0 ? 'ok' : 'warn');
+    if (p.slug) { var ws = kw.replace(/[^a-z0-9]+/g, '-').split('-').filter(function (w) { return w.length > 2; }); add('kwu', 'Kata kunci ada di URL', ws.length && ws.every(function (w) { return p.slug.indexOf(w) >= 0; }) ? 'ok' : 'warn', '/' + p.slug); }
+  }
+  if (p.slug) add('slug', 'URL pendek dan rapi', /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) && p.slug.length <= 60 ? 'ok' : 'warn');
+  var dupT = seoPages.filter(function (x) { return (x.meta || x.auto).toLowerCase() === title.toLowerCase(); }).length;
+  add('ut', 'Judul tidak sama dengan halaman lain', dupT > 1 ? 'bad' : 'ok', dupT > 1 ? 'Dipakai ' + dupT + ' halaman' : '');
+  if (dl) { var dupD = seoPages.filter(function (x) { return (x.desc || x.autoDesc || '').toLowerCase() === desc.toLowerCase(); }).length; add('ud', 'Deskripsi tidak sama dengan halaman lain', dupD > 1 ? 'warn' : 'ok', dupD > 1 ? 'Dipakai ' + dupD + ' halaman' : ''); }
+  if (p.content !== null) { var w = p.content.trim().split(/\s+/).filter(Boolean).length, min = p.group === 'Produk' ? 80 : 30; add('content', 'Isi deskripsi minimal ' + min + ' kata', w >= min ? 'ok' : w >= min / 2 ? 'warn' : 'bad', w + ' kata'); }
+  if (p.group === 'Produk') add('img', 'Gambar produk ada dan punya teks alt', 'ok', 'Alt: ' + (p.alt || p.name));
+  var pts = c.reduce(function (a, x) { return a + (x.st === 'ok' ? 1 : x.st === 'warn' ? 0.5 : 0); }, 0), score = Math.round(pts / c.length * 100);
+  return { checks: c, score: score, grade: score >= 80 ? 'ok' : score >= 50 ? 'warn' : 'bad', title: title, desc: desc };
+}
+function checkList(c) { return '<ul class="seo-list">' + c.map(function (x) { return '<li class="' + x.st + '"><i aria-hidden="true"></i><div><b>' + esc(x.l) + '</b>' + (x.h ? '<small>' + esc(x.h) + '</small>' : '') + '</div></li>'; }).join('') + '</ul>'; }
+var seoFilter = 'all', seoType = 'all';
+V.seo = function (id) {
+  if (id) return V.seoedit(id);
+  $('#title').textContent = 'SEO'; $('#topact').innerHTML = '<button class="btn sm" data-act="sitemap">Sitemap ↗</button>';
+  var all = seoPages.map(function (p) { var a = seoChecks(p); a.p = p; return a; });
+  var avg = Math.round(all.reduce(function (s, a) { return s + a.score; }, 0) / all.length), cnt = { ok: 0, warn: 0, bad: 0 };
+  all.forEach(function (a) { cnt[a.grade]++; });
+  var issues = {}; all.forEach(function (a) { a.checks.forEach(function (x) { if (x.st !== 'ok') issues[x.l] = (issues[x.l] || 0) + 1; }); });
+  var top = Object.keys(issues).sort(function (a, b) { return issues[b] - issues[a]; }).slice(0, 5);
+  var site = [['Sitemap XML aktif', 'ok', 'cetakpro.id/sitemap.xml'], ['robots.txt menutup halaman privat (admin, keranjang, checkout, pesanan)', 'ok', ''], ['Alamat situs memakai HTTPS', 'ok', ''], ['Mode debug mati', 'ok', ''], ['Tag canonical dan Open Graph di semua halaman publik', 'ok', ''], ['Data terstruktur Product (harga, gambar) di halaman produk', 'ok', 'schema.org/Product']];
+  var list = all.filter(function (a) { return (seoFilter === 'all' || a.grade === seoFilter) && (seoType === 'all' || a.p.group === seoType); }).sort(function (a, b) { return a.score - b.score; });
+  var tab = function (attr, val, cur, label, n) { return '<button class="tab' + (cur === val ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + (n !== undefined ? '<em>' + n + '</em>' : '') + '</button>'; };
+  return '<div class="grid g4"><div class="card kpi"><small>Skor rata-rata</small><b><span class="seo-score ' + (avg >= 80 ? 'ok' : avg >= 50 ? 'warn' : 'bad') + '">' + avg + '</span></b><span class="note">' + all.length + ' halaman publik</span></div>' +
+  '<div class="card kpi"><small>Baik (80+)</small><b class="up">' + cnt.ok + '</b><span class="note">siap diindeks</span></div><div class="card kpi"><small>Cukup (50–79)</small><b style="color:var(--warn)">' + cnt.warn + '</b><span class="note">bisa ditingkatkan</span></div><div class="card kpi"><small>Perlu perbaikan</small><b class="down">' + cnt.bad + '</b><span class="note">di bawah 50</span></div></div>' +
+  '<div class="grid g2e mt"><div class="card"><h2>Pemeriksaan situs</h2>' + checkList(site.map(function (x) { return { l: x[0], st: x[1], h: x[2] }; })) + '</div>' +
+  '<div class="card"><h2>Masalah paling sering</h2>' + top.map(function (l) { return '<div class="row2 sp-b" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>' + esc(l) + '</span><span class="st wait">' + issues[l] + ' halaman</span></div>'; }).join('') + '<p class="note mt">Daftar di bawah diurutkan dari skor terendah.</p></div></div>' +
+  '<div class="tabs mt">' + tab('data-sf', 'all', seoFilter, 'Semua', all.length) + tab('data-sf', 'bad', seoFilter, 'Perlu perbaikan', cnt.bad) + tab('data-sf', 'warn', seoFilter, 'Cukup', cnt.warn) + tab('data-sf', 'ok', seoFilter, 'Baik', cnt.ok) +
+  ['all', 'Halaman', 'Kategori', 'Produk'].map(function (t) { return tab('data-st', t, seoType, t === 'all' ? 'Semua jenis' : t); }).join('') + '</div>' +
+  '<div class="card tw" style="padding:6px"><table class="tbl"><thead><tr><th>Skor</th><th>Halaman</th><th>Judul di Google</th><th>Checklist</th><th></th></tr></thead><tbody>' + list.map(function (a) {
+    var fails = a.checks.filter(function (x) { return x.st !== 'ok'; });
+    return '<tr class="row" data-go="seo/' + a.p.id + '" tabindex="0"><td><span class="seo-score ' + a.grade + '">' + a.score + '</span></td><td><b style="color:var(--ink)">' + esc(a.p.name) + '</b><br><small class="note">' + a.p.group + ' · ' + esc(a.p.path) + '</small></td><td style="max-width:320px">' + esc(a.title) + '</td><td><div class="dots">' + a.checks.map(function (x) { return '<i class="' + x.st + '" title="' + esc(x.l) + '"></i>'; }).join('') + '</div>' + (fails.length ? '<small class="note">' + esc(fails[0].l) + (fails.length > 1 ? ' +' + (fails.length - 1) : '') + '</small>' : '') + '</td><td><button class="btn sm" data-go="seo/' + a.p.id + '">Perbaiki</button></td></tr>';
+  }).join('') + '</tbody></table></div>';
+};
+function curSeo() { return seoPages.filter(function (p) { return p.id === route().id; })[0]; }
+V.seoedit = function (id) {
+  var p = curSeo(); if (!p) return '<div class="card">Halaman tidak ditemukan.</div>';
+  var a = seoChecks(p);
+  $('#title').textContent = 'SEO: ' + p.name; $('#topact').innerHTML = '<a class="btn sm" href="#/seo">← SEO</a>';
+  return '<div class="grid g2"><div class="card" style="align-self:start"><h2>' + p.group + ' · ' + esc(p.name) + '</h2>' +
+  '<div class="f"><label class="l" for="se-kw">Kata kunci utama</label><input class="inp" id="se-kw" data-seo="kw" value="' + esc(p.kw) + '" placeholder="contoh: cetak kartu nama"></div>' +
+  '<div class="f"><label class="l" for="se-t">Judul SEO <span class="cnt" id="cnt-t"></span></label><input class="inp" id="se-t" data-seo="meta" value="' + esc(p.meta) + '" placeholder="' + esc(p.auto) + '"></div>' +
+  '<div class="f"><label class="l" for="se-d">Meta deskripsi <span class="cnt" id="cnt-d"></span></label><textarea class="txt" id="se-d" data-seo="desc" rows="4" placeholder="' + esc(p.autoDesc || '') + '">' + esc(p.desc) + '</textarea></div>' +
+  (p.content !== null ? '<div class="f"><label class="l" for="se-c">Isi deskripsi (tampil di halaman)</label><textarea class="txt" id="se-c" data-seo="content" rows="6">' + esc(p.content) + '</textarea></div>' : '') +
+  '<button class="btn p" data-act="simpan-seo">Simpan</button></div>' +
+  '<div class="card" style="align-self:start"><h2>Skor <span class="seo-score ' + a.grade + '" id="seo-score">' + a.score + '</span></h2><div class="serp"><small>cetakpro.id' + esc(p.path) + '</small><b id="serp-t"></b><p id="serp-d"></p></div><div id="seo-checks">' + checkList(a.checks) + '</div><p class="note">Poin berubah saat Anda mengetik.</p></div></div>';
+};
+function paintSeo() {
+  var p = curSeo(); if (!p || !$('#seo-checks')) return;
+  var a = seoChecks(p);
+  $('#seo-checks').innerHTML = checkList(a.checks);
+  var b = $('#seo-score'); b.textContent = a.score; b.className = 'seo-score ' + a.grade;
+  $('#serp-t').textContent = a.title.length > 60 ? a.title.slice(0, 59) + '…' : a.title;
+  $('#serp-d').textContent = a.desc.length > 160 ? a.desc.slice(0, 159) + '…' : (a.desc || 'Meta deskripsi akan tampil di sini.');
+  $('#cnt-t').textContent = (p.meta || '').length + '/60'; $('#cnt-d').textContent = (p.desc || '').length + '/160';
+}
+document.addEventListener('input', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-seo'); if (!k) return; curSeo()[k] = e.target.value; paintSeo(); });
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-sf],[data-st]'); if (!t) return;
+  if (t.hasAttribute('data-sf')) seoFilter = t.getAttribute('data-sf'); else seoType = t.getAttribute('data-st'); render();
 });
 
 /* ---------- tampilan terang / gelap / otomatis ---------- */
