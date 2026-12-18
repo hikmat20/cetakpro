@@ -17,7 +17,7 @@
 </form>
 <nav class="tabs" aria-label="Periode cepat">
 @foreach ($presets as $label => [$a, $b])
-@php($on = $a->toDateString() === $from->toDateString() && $b->toDateString() === $to->toDateString())
+@php $on = $a->toDateString() === $from->toDateString() && $b->toDateString() === $to->toDateString(); @endphp
 <a class="tab @if ($on) on @endif" href="{{ route('admin.reports.index', ['dari' => $a->toDateString(), 'sampai' => $b->toDateString()]) }}">{{ $label }}</a>
 @endforeach
 </nav>

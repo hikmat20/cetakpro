@@ -1,5 +1,5 @@
 {{-- Formulir minta penawaran. $product opsional; $modal true untuk tampilan dialog di halaman produk. --}}
-@php($modal = $modal ?? false)
+@php $modal = $modal ?? false; @endphp
 <form class="{{ $modal ? 'mbox' : 'box' }}" method="post" action="{{ route('quotes.store') }}" enctype="multipart/form-data" novalidate @if ($modal) role="dialog" aria-modal="true" aria-labelledby="rfq-title" @endif>
 @csrf
 <input type="hidden" name="form" value="quote">

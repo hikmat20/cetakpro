@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-@php($seoRobots = request()->routeIs('home', 'products.index', 'products.show', 'pages.show', 'quotes.create') && ! request()->filled('q') ? 'index,follow' : 'noindex,follow')
+@php $seoRobots = request()->routeIs('home', 'products.index', 'products.show', 'pages.show', 'quotes.create') && ! request()->filled('q') ? 'index,follow' : 'noindex,follow'; @endphp
 <title>@yield('title', config('shop.name').' — Digital Printing Online')</title>
 <meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">

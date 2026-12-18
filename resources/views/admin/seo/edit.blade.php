@@ -4,7 +4,7 @@
 @section('actions')<a class="btn sm" href="{{ $page['url'] }}" target="_blank" rel="noopener">Lihat halaman ↗</a><a class="btn sm" href="{{ route('admin.seo.index') }}">← SEO</a>@endsection
 
 @section('content')
-@php($auto = $type === 'page' ? \App\Support\Seo::page('page', null, $key) : \App\Support\Seo::page('category', (clone $model)->fill(['meta_title' => null, 'meta_description' => null])))
+@php $auto = $type === 'page' ? \App\Support\Seo::page('page', null, $key) : \App\Support\Seo::page('category', (clone $model)->fill(['meta_title' => null, 'meta_description' => null])); @endphp
 <form method="post" action="{{ route('admin.seo.update', [$type, $key]) }}" id="seo-form">
 @csrf @method('PUT')
 <div class="grid g2">

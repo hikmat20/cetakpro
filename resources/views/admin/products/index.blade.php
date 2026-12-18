@@ -15,7 +15,7 @@
 <td><div class="pc"><img class="prod-img" src="{{ $p->imageUrl() }}" alt="" loading="lazy"><div><b>{{ $p->name }}</b><small>/{{ $p->slug }}</small></div></div></td>
 <td>{{ $p->category->name }}</td><td>@rupiah($p->price)</td>
 <td>@if ($p->tag)<span class="st info">{{ $p->tag }}</span>@else<span class="note">-</span>@endif</td>
-<td>@if (isset($scores[$p->id]))@php($sc = $scores[$p->id])<span class="seo-score sm {{ $sc >= 80 ? 'ok' : ($sc >= 50 ? 'warn' : 'bad') }}" title="Skor SEO">{{ $sc }}</span>@else<span class="note" title="Produk tersembunyi tidak diindeks">-</span>@endif</td>
+<td>@if (isset($scores[$p->id]))@php $sc = $scores[$p->id]; @endphp<span class="seo-score sm {{ $sc >= 80 ? 'ok' : ($sc >= 50 ? 'warn' : 'bad') }}" title="Skor SEO">{{ $sc }}</span>@else<span class="note" title="Produk tersembunyi tidak diindeks">-</span>@endif</td>
 <td><form method="post" action="{{ route('admin.products.toggle', $p) }}">@csrf<button class="st {{ $p->is_active ? 'ok' : 'bad' }}" type="submit" style="border:0" aria-label="{{ $p->is_active ? 'Sembunyikan' : 'Tampilkan' }} {{ $p->name }}">{{ $p->is_active ? 'Tampil' : 'Disembunyikan' }}</button></form></td>
 <td><a class="btn sm" href="{{ route('admin.products.edit', $p) }}">Ubah</a></td>
 </tr>

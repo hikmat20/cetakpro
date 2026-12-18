@@ -39,7 +39,7 @@
 
 <div class="card tw" style="padding:6px"><table class="tbl"><thead><tr><th>Skor</th><th>Halaman</th><th>Judul di Google</th><th>Checklist</th><th></th></tr></thead><tbody>
 @forelse ($list as $p)
-@php($fails = collect($p['checks'])->where('status', '!=', 'ok'))
+@php $fails = collect($p['checks'])->where('status', '!=', 'ok'); @endphp
 <tr class="row" data-href="{{ $p['edit'] }}" tabindex="0">
 <td><span class="seo-score {{ $p['grade'] }}">{{ $p['score'] }}</span></td>
 <td><b style="color:var(--ink)">{{ $p['name'] }}</b><br><small class="note">{{ $p['group'] }} · {{ parse_url($p['url'], PHP_URL_PATH) ?: '/' }}{{ parse_url($p['url'], PHP_URL_QUERY) ? '?'.parse_url($p['url'], PHP_URL_QUERY) : '' }}</small></td>

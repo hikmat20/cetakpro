@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@php($seo = \App\Support\Seo::page('info', $page))
+@php $seo = \App\Support\Seo::page('info', $page); @endphp
 @section('title', $seo['title'])
 @section('description', $seo['description'])
 @section('canonical', $seo['url'])

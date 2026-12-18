@@ -4,7 +4,7 @@
 @section('actions')@if ($product->exists)<a class="btn sm" href="{{ route('products.show', $product) }}" target="_blank" rel="noopener">Lihat di toko ↗</a>@endif<a class="btn sm" href="{{ route('admin.products.index') }}">← Daftar</a>@endsection
 
 @section('content')
-@php($v = fn ($f) => old($f, $product->{$f}))
+@php $v = fn ($f) => old($f, $product->{$f}); @endphp
 <form method="post" enctype="multipart/form-data" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" id="seo-form">
 @csrf @if ($product->exists) @method('PUT') @endif
 <div class="grid g2">

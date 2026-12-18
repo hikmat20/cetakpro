@@ -297,7 +297,8 @@ class OrderService
 
     private function log(Order $order, string $status, string $title, ?string $note = null): void
     {
-        $order->logs()->create(['status' => $status, 'title' => $title, 'note' => $note]);
+        // created_at diisi dari aplikasi (zona waktu app), bukan CURRENT_TIMESTAMP database yang UTC
+        $order->logs()->create(['status' => $status, 'title' => $title, 'note' => $note, 'created_at' => now()]);
     }
 
     private function newNumber(): string

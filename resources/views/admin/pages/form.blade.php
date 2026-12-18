@@ -4,7 +4,7 @@
 @section('actions')@if ($page->exists)<a class="btn sm" href="{{ route('pages.show', $page) }}" target="_blank" rel="noopener">Lihat ↗</a>@endif<a class="btn sm" href="{{ route('admin.pages.index') }}">← Daftar</a>@endsection
 
 @section('content')
-@php($v = fn ($f) => old($f, $page->{$f}))
+@php $v = fn ($f) => old($f, $page->{$f}); @endphp
 <form method="post" action="{{ $page->exists ? route('admin.pages.update', $page) : route('admin.pages.store') }}" id="seo-form">
 @csrf @if ($page->exists) @method('PUT') @endif
 <div class="grid g2">

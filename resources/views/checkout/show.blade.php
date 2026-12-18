@@ -46,7 +46,7 @@
 <p id="kur-hint" style="font-size:12px;color:var(--muted)">Pilih lokasi tujuan untuk melihat ongkir.</p>
 @else
 @foreach ($couriers as $i => $courier)
-@php($on = old('kurir', $couriers[0]['code']) === $courier['code'])
+@php $on = old('kurir', $couriers[0]['code']) === $courier['code']; @endphp
 <label class="opt @if ($on) on @endif"><input type="radio" name="kurir" value="{{ $courier['code'] }}" data-price="{{ $courier['price'] }}" data-label="{{ $courier['label'] }}" @checked($on)><span><b>{{ $courier['label'] }}</b><small>{{ $courier['description'] }}</small></span><b>@rupiah($courier['price'])</b></label>
 @endforeach
 @endif
@@ -60,7 +60,7 @@
 @else
 <fieldset><legend class="sr">Pilih metode pembayaran</legend><div id="pay" style="margin-top:-8px">
 @foreach ($methods as $code => $method)
-@php($on = old('bayar', 'va') === $code)
+@php $on = old('bayar', 'va') === $code; @endphp
 <label class="opt @if ($on) on @endif"><input type="radio" name="bayar" value="{{ $code }}" @checked($on)><span><b>{{ $method['label'] }}</b><small>{{ $method['description'] }}</small></span></label>
 @endforeach
 </div>@error('bayar')<div class="err" role="alert">{{ $message }}</div>@enderror</fieldset>
@@ -98,7 +98,8 @@
 </form>
 </div></div></div>
 
-<script type="application/json" id="checkout-data">@json(['subtotal' => $quote['subtotal'], 'fee' => $fee, 'items' => $items->count(), 'regions' => $regions, 'live' => $live, 'urls' => ['lokasi' => route('checkout.locations'), 'ongkir' => route('checkout.rates')], 'oldKurir' => old('kurir')])</script>
+@php $checkoutData = ['subtotal' => $quote['subtotal'], 'fee' => $fee, 'items' => $items->count(), 'regions' => $regions, 'live' => $live, 'urls' => ['lokasi' => route('checkout.locations'), 'ongkir' => route('checkout.rates')], 'oldKurir' => old('kurir')]; @endphp
+<script type="application/json" id="checkout-data">{!! json_encode($checkoutData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!}</script>
 @endsection
 
 @push('scripts')

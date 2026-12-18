@@ -18,18 +18,11 @@ Baca dulu: `README.md` (fitur dan cara menjalankan), `docs/rencana-teknis.md` (k
 - Pelanggan: unggah file revisi, resi, akun, lupa sandi, lacak tanpa login, minta penawaran.
 - Mockup HTML: `design/mockup` (toko), `design/admin/index.html` (admin).
 
-## PENTING: belum pernah dijalankan
+## Tes
 
-Semua kode di atas ditulis tanpa `composer install` (packagist diblokir di workspace Claude), jadi **`php artisan test` belum pernah dijalankan**. Yang sudah dicek hanya `php -l`, `node --check`, dan keseimbangan direktif Blade. Langkah pertama sesi berikutnya:
+18 Desember 2026: `composer install` dan `php artisan test` sudah dijalankan, **84 tes lolos**. Alur keranjang → checkout tamu → bayar (simulasi) → pesanan, dan semua halaman admin, sudah dicoba di browser tanpa error. `composer.lock` ikut di repo.
 
-```bash
-composer install
-cp .env.example .env && php artisan key:generate
-# untuk tes cukup SQLite in-memory dari phpunit.xml
-php artisan test
-```
-
-Perbaiki semua tes yang gagal sebelum menambah fitur.
+Catatan Blade: jangan pakai `@php(...)` satu baris di file yang juga punya blok `@php ... @endphp` (Blade menggabungkannya), dan jangan pakai `@json()` dengan array bersarang; pakai `{!! json_encode(...) !!}`.
 
 ## Yang masih terbuka
 

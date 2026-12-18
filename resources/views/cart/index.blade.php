@@ -21,7 +21,7 @@
 @if ($selectedCount > 0)<button type="submit" class="rm-all" formaction="{{ route('cart.removeSelected') }}">Hapus yang dipilih</button>@endif
 </div>
 @foreach ($items as $row)
-@php($selected = $row['selected'] ?? true)
+@php $selected = $row['selected'] ?? true; @endphp
 <div class="crow @if ($selected) on @endif">
 <input type="checkbox" name="selected[]" value="{{ $row['id'] }}" @checked($selected) aria-label="Pilih {{ $row['product']->name }}">
 <a href="{{ route('products.show', $row['product']) }}" tabindex="-1" aria-hidden="true"><img src="{{ $row['product']->imageUrl() }}" alt=""></a>

@@ -52,8 +52,8 @@ class CategoryController extends Controller
         $category->update([
             'name' => $data['name'],
             'options' => array_merge($category->options ?? [], [
-                'description' => $data['description'],
-                'note' => $data['note'],
+                'description' => $data['description'] ?? null,
+                'note' => $data['note'] ?? null,
                 'weight' => (int) $data['weight'],
                 'production_days' => $data['production_days'],
                 'materials' => $lines($data['materials']),

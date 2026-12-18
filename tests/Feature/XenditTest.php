@@ -145,11 +145,13 @@ class XenditTest extends TestCase
         $order = $this->paidOrder();
         $this->actingAs($order->user);
 
-        Http::fake(['api.xendit.co/v2/invoices/inv-123' => Http::response(['id' => 'inv-123', 'status' => 'PENDING'])]);
+        // Http::fake menumpuk stub; pakai urutan respons untuk URL yang sama
+        Http::fake(['api.xendit.co/v2/invoices/inv-123' => Http::sequence()
+            ->push(['id' => 'inv-123', 'status' => 'PENDING'])
+            ->push(['id' => 'inv-123', 'status' => 'PAID'])]);
         $this->post('/pembayaran/'.$order->number.'/cek')->assertRedirect();
         $this->assertSame('pending_payment', $order->fresh()->status);
 
-        Http::fake(['api.xendit.co/v2/invoices/inv-123' => Http::response(['id' => 'inv-123', 'status' => 'PAID'])]);
         $this->post('/pembayaran/'.$order->number.'/cek')->assertRedirect('/pesanan/'.$order->number);
         $this->assertSame('paid', $order->fresh()->status);
     }

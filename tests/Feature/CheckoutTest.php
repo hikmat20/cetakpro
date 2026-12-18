@@ -60,6 +60,8 @@ class CheckoutTest extends TestCase
         $this->assertSame('pending', $order->payment->status);
         $this->assertSame($order->total, $order->payment->amount);
         $this->assertCount(1, $order->logs);
+        // Riwayat memakai zona waktu aplikasi yang sama dengan pesanan
+        $this->assertLessThan(120, abs($order->logs->first()->created_at->diffInSeconds($order->created_at)));
         $this->assertMatchesRegularExpression('/^CP-\d{4}-\d{4}$/', $order->number);
 
         Mail::assertQueued(OrderPlaced::class);

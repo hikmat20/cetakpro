@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@php($seo = $current ? \App\Support\Seo::page('category', $current) : \App\Support\Seo::page('page', \App\Models\SeoPage::find('products'), 'products'))
+@php $seo = $current ? \App\Support\Seo::page('category', $current) : \App\Support\Seo::page('page', \App\Models\SeoPage::find('products'), 'products'); @endphp
 @section('title', $search !== '' ? 'Hasil untuk "'.$search.'" — '.config('shop.name') : $seo['title'])
 @section('description', $seo['description'])
 @section('canonical', $seo['url'])

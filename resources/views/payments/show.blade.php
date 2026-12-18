@@ -30,7 +30,7 @@
 @if ($invoiceUrl)<a class="btn btn-red" href="{{ $invoiceUrl }}" style="padding:14.5px 17.5px;font-size:14.5px">Bayar Sekarang</a>@endif
 <form method="post" action="{{ route('payments.check', $order) }}">@csrf<button class="btn btn-line" type="submit" style="width:100%">Saya sudah bayar, cek status</button></form>
 @elseif ($order->payment_method === 'va')
-@php($va = \App\Services\Payment\SimulatedGateway::vaNumber($order, $bank))
+@php $va = \App\Services\Payment\SimulatedGateway::vaNumber($order, $bank); @endphp
 <h2 style="font-size:18.5px;font-weight:700">Transfer Bank (Virtual Account)</h2>
 <div><span class="lbl" style="font-size:11.5px">Pilih bank</span><div class="pills">
 @foreach ($banks as $i => $b)<a class="pill @if ($i === $bank) on @endif" href="{{ route('payments.show', ['order' => $order, 'bank' => $i]) }}" style="min-width:96px;font-weight:600;text-align:center" @if ($i === $bank) aria-current="true" @endif>{{ $b[0] }}</a>@endforeach

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@php($seo = \App\Support\Seo::page('page', \App\Models\SeoPage::find('home'), 'home'))
+@php $seo = \App\Support\Seo::page('page', \App\Models\SeoPage::find('home'), 'home'); @endphp
 @section('title', $seo['title'])
 @section('description', $seo['description'])
 @section('canonical', route('home'))
@@ -29,7 +29,7 @@
 <button type="button" class="fd-ar pv" id="fdp" aria-label="Produk sebelumnya" hidden>‹</button>
 <div class="fd-sl" id="fdsl" role="region" aria-label="Slider produk flash deal">
 @foreach ($flashDeals as $deal)
-@php($product = $deal->product)
+@php $product = $deal->product; @endphp
 <article class="pc"><a class="pc-img" href="{{ route('products.show', $product) }}"><img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy"><span class="tag">-{{ $deal->discount_percent }}%</span></a>
 <div class="pc-b"><a class="pc-n" href="{{ route('products.show', $product) }}">{{ $product->name }}</a><span class="pc-s">{{ $product->spec }}</span>
 <div class="pc-f"><span><b class="price">@rupiah($product->discountedPrice($deal->discount_percent))</b><br><s style="font-size:11px;color:var(--muted)">@rupiah($product->price)</s></span><a class="btn btn-red btn-sm" href="{{ route('products.show', $product) }}">Beli</a></div></div></article>

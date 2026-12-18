@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@php($seo = \App\Support\Seo::page('product', $product))
+@php $seo = \App\Support\Seo::page('product', $product); @endphp
 @section('title', $seo['title'])
 @section('description', $seo['description'])
 @section('canonical', $seo['url'])
@@ -8,7 +8,7 @@
 @section('og_image', $product->imageUrl())
 
 @push('head')
-<script type="application/ld+json">@json([
+@php $ld = [
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $product->name,
@@ -24,7 +24,8 @@
         'price' => $product->priceFor(0, 0, 0),
         'availability' => 'https://schema.org/InStock',
     ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+]; @endphp
+<script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')
@@ -126,7 +127,7 @@
 <div class="sent" id="rsent" role="status" aria-live="polite" data-infinite="#rgrid" data-next="{{ $recommendations->nextPageUrl() }}" data-done="Semua rekomendasi sudah ditampilkan"></div>
 </div></section>
 
-@php($quoteErrors = old('form') === 'quote' && $errors->any())
+@php $quoteErrors = old('form') === 'quote' && $errors->any(); @endphp
 <div class="mdl" id="rfq-modal" @unless ($quoteErrors) hidden @endunless>
 @include('quotes._form', ['product' => $product, 'modal' => true])
 </div>

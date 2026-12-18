@@ -4,7 +4,7 @@
 @section('actions')<a class="btn sm" href="{{ route('admin.customers.index') }}">← Pelanggan</a>@endsection
 
 @section('content')
-@php($wa = $customer->phone ? 'https://wa.me/'.preg_replace('/^0/', '62', preg_replace('/\D/', '', $customer->phone)) : null)
+@php $wa = $customer->phone ? 'https://wa.me/'.preg_replace('/^0/', '62', preg_replace('/\D/', '', $customer->phone)) : null; @endphp
 <div class="grid g4">
 <div class="card kpi"><small>Total belanja</small><b>@rupiah($spent)</b><span class="note">pesanan lunas</span></div>
 <div class="card kpi"><small>Pesanan lunas</small><b>{{ $paidCount }}</b><span class="note">dari {{ $orders->count() }} pesanan</span></div>

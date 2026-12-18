@@ -3,8 +3,8 @@
 @section('title', 'Pengaturan')
 
 @section('content')
-@php($xendit = config('shop.gateway') === 'xendit')
-@php($ro = config('shop.shipping') === 'rajaongkir')
+@php $xendit = config('shop.gateway') === 'xendit'; @endphp
+@php $ro = config('shop.shipping') === 'rajaongkir'; @endphp
 <form method="post" action="{{ route('admin.settings.update') }}">@csrf @method('PUT')
 <div class="grid g2e">
 <section class="card"><h2>Toko</h2>

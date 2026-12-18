@@ -13,7 +13,7 @@
 </form></section>
 <div class="card tw mt" style="padding:6px"><table class="tbl"><thead><tr><th>Kode</th><th>Diskon</th><th>Min. belanja</th><th>Berlaku sampai</th><th>Dipakai</th><th>Status</th></tr></thead><tbody>
 @forelse ($promos as $p)
-@php($expired = $p->ends_at && $p->ends_at->endOfDay()->isPast())
+@php $expired = $p->ends_at && $p->ends_at->endOfDay()->isPast(); @endphp
 <tr><td class="mono"><b>{{ $p->code }}</b></td><td>{{ $p->percent }}%</td><td>{{ $p->min_subtotal ? \App\Support\Format::rupiah($p->min_subtotal) : '-' }}</td>
 <td>{{ $p->ends_at?->translatedFormat('j M Y') ?? 'Tanpa batas' }}@if ($expired) <span class="st bad">Lewat</span>@endif</td><td>{{ $p->used_count }}x</td>
 <td><form method="post" action="{{ route('admin.promos.toggle', $p) }}">@csrf<button class="st {{ $p->is_active ? 'ok' : 'bad' }}" type="submit" style="border:0">{{ $p->is_active ? 'Aktif' : 'Nonaktif' }}</button></form></td></tr>

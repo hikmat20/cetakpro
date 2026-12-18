@@ -85,7 +85,7 @@ class RajaOngkirTest extends TestCase
             ->assertJsonCount(2, 'data');
 
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'calculate/domestic-cost')
-            && $r['origin'] === '1000' && $r['destination'] === '3' && $r['weight'] === '500');
+            && (string) $r['origin'] === '1000' && (string) $r['destination'] === '3' && (string) $r['weight'] === '500');
     }
 
     public function test_api_ongkir_mati_menghasilkan_pesan_bukan_error(): void
