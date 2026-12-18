@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Berjalan di belakang Cloudflare Tunnel / reverse proxy: percayai header
+        // X-Forwarded-* agar URL dan skema HTTPS benar. Port container hanya
+        // terbuka di 127.0.0.1, jadi tidak ada request langsung dari internet.
+        $middleware->trustProxies(at: '*');
+
         // Webhook payment gateway dipanggil dari server mereka, bukan dari browser.
         $middleware->validateCsrfTokens(except: ['webhook/*']);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
