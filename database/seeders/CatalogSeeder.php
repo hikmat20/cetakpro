@@ -196,5 +196,9 @@ class CatalogSeeder extends Seeder
                 'sort_order' => $i + 1, 'is_active' => true,
             ]);
         }
+
+        foreach ([['CETAKBARU', 10, 0, true], ['AKHIRTAHUN', 15, 200000, true]] as [$code, $percent, $min, $on]) {
+            \App\Models\Promo::updateOrCreate(['code' => $code], ['percent' => $percent, 'min_subtotal' => $min, 'is_active' => $on]);
+        }
     }
 }

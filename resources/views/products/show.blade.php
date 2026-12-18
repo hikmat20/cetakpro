@@ -1,7 +1,31 @@
 @extends('layouts.app')
 
-@section('title', $product->name.' — CetakPro')
-@section('description', $category->options['description'] ?? '')
+@php($seo = \App\Support\Seo::page('product', $product))
+@section('title', $seo['title'])
+@section('description', $seo['description'])
+@section('canonical', $seo['url'])
+@section('og_type', 'product')
+@section('og_image', $product->imageUrl())
+
+@push('head')
+<script type="application/ld+json">@json([
+    '@context' => 'https://schema.org',
+    '@type' => 'Product',
+    'name' => $product->name,
+    'image' => [$product->imageUrl()],
+    'description' => $seo['description'],
+    'sku' => $product->slug,
+    'brand' => ['@type' => 'Brand', 'name' => config('shop.name')],
+    'category' => $category->name,
+    'offers' => [
+        '@type' => 'Offer',
+        'url' => $seo['url'],
+        'priceCurrency' => 'IDR',
+        'price' => $product->priceFor(0, 0, 0),
+        'availability' => 'https://schema.org/InStock',
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endpush
 
 @section('content')
 @php
@@ -32,7 +56,7 @@
 
 <div class="wrap d-in">
 <div class="gal">
-<div class="gal-m"><img id="gimg" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}"></div>
+<div class="gal-m"><img id="gimg" src="{{ $product->imageUrl() }}" alt="{{ $product->image_alt ?: $product->name }}"></div>
 <div class="thumbs" id="thumbs">
 @foreach ($galleryViews as $i => $view)
 <button type="button" class="@if ($i === 0) on @endif" data-v="{{ $i }}" aria-label="{{ $view['l'] }}"><img src="{{ $product->imageUrl() }}" alt="" style="transform:scale({{ $view['z'] }});transform-origin:{{ $view['o'] }}"></button>
@@ -84,7 +108,7 @@
 </div>
 
 <section class="sec tint" style="padding:45px 0"><div class="wrap two">
-<div><h2 style="font-size:21.5px;font-weight:700">Deskripsi produk</h2><p>{{ $category->options['description'] ?? '' }}</p><p>{{ $category->options['note'] ?? '' }}</p></div>
+<div><h2 style="font-size:21.5px;font-weight:700">Deskripsi produk</h2>@if ($product->description)@foreach (preg_split('/\R{2,}/', trim($product->description)) as $para)<p>{{ $para }}</p>@endforeach @else<p>{{ $category->options['description'] ?? '' }}</p>@endif<p>{{ $category->options['note'] ?? '' }}</p></div>
 <div><h2 style="font-size:21.5px;font-weight:700">Spesifikasi</h2><div class="tbl">
 <div><span>Ukuran</span><span>{{ $product->size }}</span></div>
 <div><span>Bahan</span><span id="sp-mat">{{ $category->materials()[0] ?? '' }}</span></div>

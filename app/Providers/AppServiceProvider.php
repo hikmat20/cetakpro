@@ -36,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        self::applySettings();
+
         // @rupiah($angka) -> "Rp 45.000"
         Blade::directive('rupiah', fn (string $expression) => "<?php echo \\App\\Support\\Format::rupiah($expression); ?>");
 
@@ -45,5 +47,22 @@ class AppServiceProvider extends ServiceProvider
                 'cartCount' => app(Cart::class)->count(),
             ]);
         });
+    }
+
+    /** Nilai dari panel admin menimpa config/shop.php. Aman bila tabel belum dimigrasi. */
+    public static function applySettings(): void
+    {
+        try {
+            $values = \App\Models\Setting::all_();
+        } catch (\Throwable) {
+            return;
+        }
+
+        foreach (\App\Models\Setting::MAP as $key => $configKey) {
+            if (isset($values[$key]) && $values[$key] !== '') {
+                $value = $values[$key];
+                config([$configKey => in_array($key, ['service_fee', 'payment_expiry_hours'], true) ? (int) $value : $value]);
+            }
+        }
     }
 }

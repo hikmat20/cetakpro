@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Nilai bawaan. Bisa diubah dari panel admin (tabel settings).
+    'name' => 'CetakPro',
+    'whatsapp' => '0812 3456 7890',
+
     // Biaya layanan per pesanan (rupiah).
     'service_fee' => 2500,
 
@@ -29,10 +33,6 @@ return [
     'banks' => [['BCA', '39201'], ['BNI', '8277'], ['BRI', '77777'], ['Mandiri', '88608']],
     'ewallets' => ['GoPay', 'OVO', 'DANA', 'ShopeePay'],
 
-    // Kode promo: persen dari subtotal produk.
-    'promos' => [
-        'CETAKBARU' => 10,
-    ],
 
     // Provinsi dan kota yang bisa dipilih (contoh, nanti dari API wilayah).
     'regions' => [
@@ -67,6 +67,7 @@ return [
         'key' => env('RAJAONGKIR_API_KEY'),
         'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
         'origin' => env('RAJAONGKIR_ORIGIN'),
+        'origin_label' => env('RAJAONGKIR_ORIGIN_LABEL'),
         'couriers' => env('RAJAONGKIR_COURIERS', 'jne,sicepat,jnt'),
     ],
     'simulate_payment' => (bool) env('SIMULATE_PAYMENT', env('APP_ENV') !== 'production'),

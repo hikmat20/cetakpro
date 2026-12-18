@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +50,57 @@ Route::get('/lacak', fn () => redirect()->route(auth()->check() ? 'orders.index'
 
 Route::post('/webhook/pembayaran', [WebhookController::class, 'payment'])->name('webhook.payment');
 Route::post('/webhook/xendit', [WebhookController::class, 'xendit'])->name('webhook.xendit');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
+/*
+|--------------------------------------------------------------------------
+| Panel admin (Blade). Operator: dashboard dan pesanan. Pemilik: semuanya.
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', Admin\DashboardController::class)->name('dashboard');
+    Route::post('/tampilan', [Admin\DashboardController::class, 'theme'])->name('theme');
+
+    Route::get('/pesanan', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/ekspor', [Admin\OrderController::class, 'export'])->name('orders.export');
+    Route::get('/pesanan/{order:number}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order:number}/maju', [Admin\OrderController::class, 'advance'])->name('orders.advance');
+    Route::post('/pesanan/{order:number}/batal', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/pesanan/{order:number}/cek', [Admin\OrderController::class, 'check'])->name('orders.check');
+    Route::post('/pesanan/{order:number}/desain/{item}', [Admin\OrderController::class, 'design'])->name('orders.design');
+    Route::get('/pesanan/{order:number}/desain/{item}/unduh', [Admin\OrderController::class, 'download'])->name('orders.download');
+
+    Route::middleware('admin:owner')->group(function () {
+        Route::get('/produk', [Admin\ProductController::class, 'index'])->name('products.index');
+        Route::get('/produk/baru', [Admin\ProductController::class, 'create'])->name('products.create');
+        Route::post('/produk', [Admin\ProductController::class, 'store'])->name('products.store');
+        Route::get('/produk/{product}/ubah', [Admin\ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/produk/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+        Route::post('/produk/{product}/aktif', [Admin\ProductController::class, 'toggle'])->name('products.toggle');
+
+        Route::get('/kategori/{category:slug?}', [Admin\CategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('/kategori/{category:slug}', [Admin\CategoryController::class, 'update'])->name('categories.update');
+
+        Route::get('/menu', [Admin\MenuController::class, 'index'])->name('menu.index');
+        Route::post('/menu', [Admin\MenuController::class, 'store'])->name('menu.store');
+        Route::put('/menu/{item}', [Admin\MenuController::class, 'update'])->name('menu.update');
+        Route::post('/menu/{item}/{direction}', [Admin\MenuController::class, 'move'])->whereIn('direction', ['naik', 'turun'])->name('menu.move');
+        Route::delete('/menu/{item}', [Admin\MenuController::class, 'destroy'])->name('menu.destroy');
+
+        Route::get('/promo', [Admin\PromoController::class, 'index'])->name('promos.index');
+        Route::post('/promo', [Admin\PromoController::class, 'store'])->name('promos.store');
+        Route::post('/promo/{promo}/aktif', [Admin\PromoController::class, 'toggle'])->name('promos.toggle');
+
+        Route::get('/seo', [Admin\SeoController::class, 'index'])->name('seo.index');
+        Route::get('/seo/{type}/{key}', [Admin\SeoController::class, 'edit'])->whereIn('type', ['page', 'category'])->name('seo.edit');
+        Route::put('/seo/{type}/{key}', [Admin\SeoController::class, 'update'])->whereIn('type', ['page', 'category'])->name('seo.update');
+
+        Route::get('/pengaturan', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/pengaturan', [Admin\SettingController::class, 'update'])->name('settings.update');
+    });
+});
 
 /*
 |--------------------------------------------------------------------------

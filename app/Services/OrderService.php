@@ -17,12 +17,10 @@ class OrderService
 {
     public function __construct(private PaymentGateway $gateway) {}
 
-    /** Persen diskon untuk kode promo, atau null bila kode tidak dikenal. */
-    public static function promoPercent(?string $code): ?int
+    /** Persen diskon untuk kode promo, atau null bila kode tidak berlaku. */
+    public static function promoPercent(?string $code, ?int $subtotal = null): ?int
     {
-        $code = strtoupper(trim((string) $code));
-
-        return $code !== '' ? config('shop.promos.'.$code) : null;
+        return \App\Models\Promo::usable($code, $subtotal)?->percent;
     }
 
     /**
@@ -34,7 +32,7 @@ class OrderService
     public static function quote(Collection $items, int $shipping, ?string $promo = null): array
     {
         $subtotal = (int) $items->sum('price');
-        $percent = self::promoPercent($promo) ?? 0;
+        $percent = self::promoPercent($promo, $subtotal) ?? 0;
         $discount = (int) round($subtotal * $percent / 100);
         $fee = (int) config('shop.service_fee');
 
@@ -100,6 +98,10 @@ class OrderService
                     'design_file_name' => $row['file_name'] ?? null,
                     'note' => $row['note'] ?? null,
                 ]);
+            }
+
+            if ($order->promo_code) {
+                \App\Models\Promo::where('code', $order->promo_code)->increment('used_count');
             }
 
             $this->gateway->charge($order);
@@ -182,6 +184,75 @@ class OrderService
         };
 
         return $status;
+    }
+
+    /**
+     * Memajukan pesanan satu tahap (panel admin). Masuk produksi hanya bila
+     * semua desain disetujui; dikirim wajib nomor resi.
+     */
+    public function advance(Order $order, ?string $trackingNumber = null): void
+    {
+        $next = $order->nextStage();
+
+        if (! $next) {
+            throw ValidationException::withMessages(['status' => 'Pesanan ini tidak bisa dimajukan.']);
+        }
+
+        if ($next === 'production' && ! $order->loadMissing('items')->designsApproved()) {
+            throw ValidationException::withMessages(['status' => 'Setujui semua file desain dulu sebelum masuk produksi.']);
+        }
+
+        if ($next === 'shipped' && blank($trackingNumber)) {
+            throw ValidationException::withMessages(['tracking_number' => 'Isi nomor resi dulu.']);
+        }
+
+        DB::transaction(function () use ($order, $next, $trackingNumber) {
+            $order->update(array_filter([
+                'status' => $next,
+                'tracking_number' => $next === 'shipped' ? trim($trackingNumber) : null,
+                'shipped_at' => $next === 'shipped' ? now() : null,
+            ]));
+            $note = $next === 'shipped' ? $order->courier_label.' · resi '.$order->tracking_number : null;
+            $this->log($order, $next, Order::LABELS[$next], $note);
+        });
+
+        Mail::to($order->user)->queue(new \App\Mail\OrderStatusChanged($order->fresh()));
+    }
+
+    /** Setujui atau minta revisi satu file desain. Pesanan yang baru dibayar pindah ke "Desain diperiksa". */
+    public function reviewDesign(OrderItem $item, string $decision, ?string $note = null): void
+    {
+        $order = $item->order;
+
+        if (! in_array($order->status, [Order::PAID, 'design_check'], true)) {
+            throw ValidationException::withMessages(['design' => 'Desain hanya bisa diperiksa sebelum produksi.']);
+        }
+
+        DB::transaction(function () use ($item, $order, $decision, $note) {
+            $item->update(['design_status' => $decision, 'design_note' => $decision === 'revision' ? $note : null]);
+
+            if ($order->status === Order::PAID) {
+                $order->update(['status' => 'design_check']);
+                $this->log($order, 'design_check', Order::LABELS['design_check']);
+            }
+
+            if ($decision === 'revision') {
+                $this->log($order, 'design_check', 'Desain perlu direvisi', $item->name.($note ? ': '.$note : ''));
+            }
+        });
+    }
+
+    /** Membatalkan pesanan yang belum dikirim. */
+    public function cancel(Order $order, ?string $reason = null): void
+    {
+        if (in_array($order->status, ['shipped', 'delivered', Order::CANCELLED, Order::EXPIRED], true)) {
+            throw ValidationException::withMessages(['status' => 'Pesanan ini tidak bisa dibatalkan.']);
+        }
+
+        DB::transaction(function () use ($order, $reason) {
+            $order->update(['status' => Order::CANCELLED]);
+            $this->log($order, Order::CANCELLED, 'Pesanan dibatalkan', $reason);
+        });
     }
 
     private function log(Order $order, string $status, string $title, ?string $note = null): void

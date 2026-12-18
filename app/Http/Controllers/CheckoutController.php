@@ -55,8 +55,8 @@ class CheckoutController extends Controller
 
         $data = $request->validate($this->rules($shipping, $gateway), $this->messages(), $this->attributes());
 
-        if (filled($data['promo'] ?? null) && OrderService::promoPercent($data['promo']) === null) {
-            throw ValidationException::withMessages(['promo' => 'Kode promo tidak valid.']);
+        if (filled($data['promo'] ?? null) && OrderService::promoPercent($data['promo'], (int) $items->sum('price')) === null) {
+            throw ValidationException::withMessages(['promo' => 'Kode promo tidak valid atau belum memenuhi minimal belanja.']);
         }
 
         $weight = $this->weight($items);
@@ -93,12 +93,12 @@ class CheckoutController extends Controller
     }
 
     /** Cek kode promo untuk tampilan ringkasan biaya (JSON). */
-    public function promo(Request $request)
+    public function promo(Request $request, Cart $cart)
     {
-        $percent = OrderService::promoPercent($request->input('code'));
+        $percent = OrderService::promoPercent($request->input('code'), (int) $cart->selected()->sum('price'));
 
         return response()->json($percent === null
-            ? ['valid' => false, 'message' => 'Kode tidak valid']
+            ? ['valid' => false, 'message' => 'Kode tidak valid atau belum memenuhi minimal belanja']
             : ['valid' => true, 'percent' => $percent, 'message' => 'Kode dipakai: diskon '.$percent.'%']);
     }
 

@@ -106,3 +106,11 @@ Alur status pesanan mengikuti mockup: menunggu bayar → dibayar → desain dise
 - Pesanan menyimpan `destination_id` dan `weight` untuk keperluan resi dan pengiriman nanti.
 - Belum dicoba ke API sungguhan (butuh kunci). Yang diuji: perilaku dengan respons tiruan (`Http::fake`).
 - Panel admin akan memakai Blade biasa, bukan Filament.
+
+## Panel admin dan SEO
+
+- Peran di `users.role`: `customer`, `owner`, `operator`. Middleware `admin` (owner/operator) dan `admin:owner`.
+- Status produksi: `paid → design_check → production → packing → shipped → delivered` (`OrderService::advance`). `order_items.design_status` (`pending|approved|revision`). Email `OrderStatusChanged` lewat antrean.
+- Promo pindah dari config ke tabel `promos`. Pengaturan toko di tabel `settings`, dibaca saat boot dan menimpa `config('shop.*')`, di-cache dan dihapus saat disimpan.
+- SEO: kolom `meta_title`, `meta_description`, `focus_keyword` di `products` dan `categories`, `description` dan `image_alt` di `products`, tabel `seo_pages` untuk beranda dan semua produk. Aturan di `App\Support\Seo` (server) dan `public/js/admin-seo.js` (langsung di form); keduanya harus diubah bersamaan.
+- Gambar produk yang diunggah disimpan di `public/images/produk`. Untuk server dengan beberapa instance, pindahkan ke disk `public`/S3 nanti.

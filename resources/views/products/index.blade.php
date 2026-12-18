@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', ($current ? $current->name : ($search !== '' ? 'Hasil untuk "'.$search.'"' : 'Semua Produk')).' — CetakPro')
+@php($seo = $current ? \App\Support\Seo::page('category', $current) : \App\Support\Seo::page('page', \App\Models\SeoPage::find('products'), 'products'))
+@section('title', $search !== '' ? 'Hasil untuk "'.$search.'" — '.config('shop.name') : $seo['title'])
+@section('description', $seo['description'])
+@section('canonical', $seo['url'])
 
 
 @section('content')

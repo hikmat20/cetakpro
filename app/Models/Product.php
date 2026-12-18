@@ -16,7 +16,7 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'slug', 'name', 'spec', 'size', 'price', 'tag',
         'image', 'is_bestseller', 'is_active', 'sort_order',
-    ];
+        'description', 'image_alt', 'meta_title', 'meta_description', 'focus_keyword'];
 
     protected function casts(): array
     {

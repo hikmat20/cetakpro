@@ -1,5 +1,10 @@
 @extends('layouts.app')
 
+@php($seo = \App\Support\Seo::page('page', \App\Models\SeoPage::find('home'), 'home'))
+@section('title', $seo['title'])
+@section('description', $seo['description'])
+@section('canonical', route('home'))
+
 @section('content')
 <section class="hero"><div class="wrap hero-in">
 <div class="hero-t"><span class="eyebrow">Digital printing online</span>

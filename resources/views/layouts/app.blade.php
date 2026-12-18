@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>@yield('title', 'CetakPro — Digital Printing Online')</title>
+@php($seoRobots = request()->routeIs('home', 'products.index', 'products.show') && ! request()->filled('q') ? 'index,follow' : 'noindex,follow')
+<title>@yield('title', config('shop.name').' — Digital Printing Online')</title>
 <meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<meta name="robots" content="@yield('robots', $seoRobots)">
+<link rel="canonical" href="@yield('canonical', url()->current())">
+<meta property="og:site_name" content="{{ config('shop.name') }}">
+<meta property="og:type" content="@yield('og_type', 'website')">
+<meta property="og:title" content="@yield('title', config('shop.name').' — Digital Printing Online')">
+<meta property="og:description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online.')">
+<meta property="og:url" content="@yield('canonical', url()->current())">
+@hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
+<meta name="twitter:card" content="summary_large_image">
 @stack('head')
 </head>
 <body>

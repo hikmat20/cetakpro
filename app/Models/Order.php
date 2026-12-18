@@ -17,16 +17,17 @@ class Order extends Model
 
     public const CANCELLED = 'cancelled';
 
-    /** Urutan tahap produksi dan pengiriman (dipakai halaman tracking di Fase 3). */
-    public const STAGES = ['paid', 'design_approved', 'printing', 'shipped', 'delivered'];
+    /** Urutan tahap setelah dibayar. Admin memajukan satu per satu. */
+    public const STAGES = ['paid', 'design_check', 'production', 'packing', 'shipped', 'delivered'];
 
     public const LABELS = [
         'pending_payment' => 'Menunggu pembayaran',
-        'paid' => 'Pembayaran diterima',
-        'design_approved' => 'Desain disetujui',
-        'printing' => 'Sedang dicetak',
-        'shipped' => 'Dalam pengiriman',
-        'delivered' => 'Pesanan diterima',
+        'paid' => 'Dibayar',
+        'design_check' => 'Desain diperiksa',
+        'production' => 'Produksi',
+        'packing' => 'Dikemas',
+        'shipped' => 'Dikirim',
+        'delivered' => 'Selesai',
         'cancelled' => 'Dibatalkan',
         'expired' => 'Kedaluwarsa',
     ];
@@ -38,6 +39,7 @@ class Order extends Model
         return [
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
+            'shipped_at' => 'datetime',
         ];
     }
 
@@ -74,6 +76,19 @@ class Order extends Model
     public function isPending(): bool
     {
         return $this->status === self::PENDING;
+    }
+
+    /** Tahap berikutnya, atau null bila sudah selesai, belum dibayar, atau ditutup. */
+    public function nextStage(): ?string
+    {
+        $i = array_search($this->status, self::STAGES, true);
+
+        return $i === false ? null : (self::STAGES[$i + 1] ?? null);
+    }
+
+    public function designsApproved(): bool
+    {
+        return $this->items->every(fn ($item) => $item->design_status === 'approved');
     }
 
     public function fullAddress(): string

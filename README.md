@@ -72,6 +72,43 @@ Xendit tidak menandatangani isi webhook. Pengirim diverifikasi lewat header `x-c
 
 Berat dihitung dari `shop.default_weight` (500 g per produk) atau `options.weight` pada kategori (gram). Atur per kategori agar ongkir lebih akurat.
 
+### Panel admin (`/admin`)
+
+Blade biasa, tanpa Filament. Setelah `php artisan migrate --seed` di lokal, masuk di `/masuk` dengan **admin@cetakpro.test** / **password** (akun ini hanya dibuat di luar production). Di server buat akun sendiri:
+
+```bash
+php artisan admin:create anda@toko.id --name="Nama Anda"            # pemilik
+php artisan admin:create staf@toko.id --role=operator               # hanya dashboard dan pesanan
+```
+
+| Halaman | Isi |
+|---|---|
+| Dashboard | Omzet hari ini dan 7 hari, pesanan perlu diproses, produk terlaris |
+| Pesanan | Filter status, cari, ekspor CSV. Detail: setujui atau minta revisi desain, unduh file, majukan status (produksi hanya setelah semua desain disetujui, dikirim wajib resi), batalkan. Pelanggan dapat email tiap status berubah. |
+| Produk | Tambah, ubah, unggah gambar, tampil/sembunyi, skor SEO per produk |
+| Kategori & Opsi | Bahan, finishing, jumlah + pengali harga, berat untuk ongkir, lama produksi |
+| Menu Navbar | Urutan, label, tujuan, tampil/sembunyi (tabel `menu_items`) |
+| Kode Promo | Persen, minimal belanja, tanggal akhir, aktif/nonaktif, jumlah dipakai |
+| SEO | Skor dan checklist semua halaman publik (lihat di bawah) |
+| Pengaturan | Nama toko, WhatsApp, biaya layanan, batas bayar, lokasi asal dan kurir RajaOngkir |
+
+Tampilan Terang, Gelap, atau Otomatis disimpan per akun admin.
+
+### SEO
+
+Setiap halaman publik yang diindeks (beranda, semua produk, tiap kategori, tiap produk aktif) dinilai 0–100 dari checklist:
+
+- Judul SEO 30–60 karakter, meta deskripsi 120–160 karakter (judul atau deskripsi otomatis dinilai "perlu dicek")
+- Kata kunci utama diisi, dan muncul di judul, deskripsi, dan URL
+- URL pendek dan rapi
+- Judul dan deskripsi tidak sama dengan halaman lain
+- Isi deskripsi cukup panjang (produk minimal 80 kata, kategori 30 kata)
+- Gambar produk ada dan punya teks alt
+
+Skor 80 ke atas Baik, 50–79 Cukup, di bawahnya Perlu perbaikan. Di form produk dan halaman SEO, checklist dan pratinjau hasil Google berubah langsung saat mengetik. Pemeriksaan tingkat situs: sitemap, robots.txt, HTTPS, mode debug, canonical dan Open Graph, data terstruktur Product.
+
+Yang dibuat otomatis: `/sitemap.xml` (halaman dan produk aktif), `/robots.txt` (menutup admin, keranjang, checkout, pembayaran, pesanan), tag canonical dan Open Graph di layout, `noindex` untuk halaman privat dan hasil pencarian, JSON-LD `Product` di halaman produk. Daftarkan `https://domain-anda/sitemap.xml` di Google Search Console setelah deploy.
+
 ### Halaman yang sudah ada
 
 | URL | Keterangan |
@@ -115,7 +152,8 @@ Ringkasnya: clone repo di server, `composer install --no-dev`, isi `.env`, `php 
 1. **Fase 0** — mockup + kerangka Laravel (selesai)
 2. **Fase 1** — katalog produk, pilihan bahan × finishing × jumlah, keranjang (selesai; formulir minta penawaran belum dipindahkan)
 3. **Fase 2** — checkout + akun otomatis, pembayaran (gateway simulasi), daftar pesanan (sekarang; Midtrans/Xendit dan ongkir sungguhan belum dipilih)
-4. **Fase 3** — tracking pesanan, notifikasi email/WhatsApp, ongkir dan resi
-5. **Fase 4** — panel admin, laporan, optimasi performa dan SEO
+4. **Panel admin + SEO** — Blade di `/admin` (sekarang)
+5. **Fase 3** — tracking pesanan, notifikasi email/WhatsApp, ongkir dan resi
+6. **Fase 4** — laporan, optimasi performa dan SEO
 
 Detail tiap fase ada di [docs/rencana-teknis.md](docs/rencana-teknis.md).
