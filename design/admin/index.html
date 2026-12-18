@@ -76,8 +76,12 @@ label.l{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin
 .note{font-size:11.5px;color:var(--muted)}.mt{margin-top:14px}.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp-b{justify-content:space-between}
 .sbg{display:none}
 @media (max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.tl-lbl{display:none}}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:20;transform:translateX(-100%);transition:.2s}.side.open{transform:none}.sbg.open{display:block;position:fixed;inset:0;background:rgba(15,27,61,.5);z-index:15}.burger{display:grid;place-items:center}.fg,.g2e{grid-template-columns:minmax(0,1fr)}.page{padding:14px}}
+:root[data-theme=dark]{--bg:#0B1226;--card:#121B36;--line:#26324F;--text:#C9D2E8;--muted:#8E9AB8;--ink:#F2F5FC;--blue-l:#1B2A55;--ok-l:#12301F;--warn-l:#3A2B0A;--bad-l:#3B1717;--info-l:#1B2A55;--blue:#6E93FF;--blue-d:#9BB5FF;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 </style>
+<script>try{var t=localStorage.getItem('cp-admin-theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='auto'?(t==='auto'?'':t):'light');if(t==='auto')document.documentElement.removeAttribute('data-theme')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 </head>
 <body>
 <div class="app">
@@ -88,7 +92,7 @@ label.l{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin
 </aside>
 <div class="sbg" id="sbg"></div>
 <div class="main">
-  <div class="top"><button class="burger" id="burger" aria-label="Buka menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="title" class="grow">Dashboard</h1><div id="topact"></div></div>
+  <div class="top"><button class="burger" id="burger" aria-label="Buka menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="title" class="grow">Dashboard</h1><div id="topact"></div><button class="btn sm" id="theme" type="button" aria-label="Ganti tampilan"></button></div>
   <div class="demo">Mockup dengan data contoh. Perubahan hanya tersimpan selama halaman terbuka. Versi Laravel memakai Blade dan route <span class="mono">/admin</span>.</div>
   <div class="page" id="view"></div>
 </div>
@@ -332,6 +336,22 @@ document.addEventListener('click', function (e) {
   if (a === 'promo-baru') simpleForm('Buat kode promo', [['code', 'Kode', 'AKHIRTAHUN'], ['pct', 'Diskon (%)', '10'], ['min', 'Minimal belanja (Rp)', '0']], 'promo');
   if (a === 'qty-baru') simpleForm('Tambah jumlah', [['label', 'Label jumlah', '10 box (1000)'], ['mult', 'Pengali harga', '8']], 'qty');
 });
+
+/* ---------- tampilan terang / gelap / otomatis ---------- */
+var THEMES = [['light', 'Terang', 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'], ['dark', 'Gelap', 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'], ['auto', 'Otomatis', 'M3 5h18v11H3zM8 21h8M12 16v5']];
+function themeNow() { return document.documentElement.getAttribute('data-theme') || 'auto'; }
+function paintTheme() {
+  var t = THEMES.filter(function (x) { return x[0] === themeNow(); })[0];
+  $('#theme').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + t[2] + '"/></svg><span class="tl-lbl">' + t[1] + '</span>';
+  $('#theme').setAttribute('title', 'Tampilan: ' + t[1] + '. Klik untuk mengganti.');
+}
+$('#theme').addEventListener('click', function () {
+  var i = THEMES.map(function (x) { return x[0]; }).indexOf(themeNow()), n = THEMES[(i + 1) % 3][0];
+  if (n === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', n);
+  try { localStorage.setItem('cp-admin-theme', n); } catch (e) {}
+  paintTheme(); toast('Tampilan: ' + THEMES[(i + 1) % 3][1]);
+});
+paintTheme();
 render();
 })();
 </script>
