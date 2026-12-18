@@ -103,7 +103,9 @@
 <div style="display:flex;flex-direction:column;gap:11px"><div class="row">
 <button type="submit" name="action" value="add" class="btn btn-line" style="flex:1 1 200px">@include('partials.icon', ['name' => 'cart', 'size' => 20])Tambah ke Keranjang</button>
 <button type="submit" name="action" value="buy" class="btn btn-blue" style="flex:1 1 200px">Beli Sekarang</button>
-</div></div>
+</div>
+<button type="button" class="btn btn-soft" data-open-modal="rfq-modal">Minta Penawaran untuk Jumlah Besar / Custom</button>
+</div>
 </form>
 </div>
 
@@ -123,6 +125,11 @@
 <div class="pgrid" id="rgrid">@include('partials.product-cards', ['products' => $recommendations])</div>
 <div class="sent" id="rsent" role="status" aria-live="polite" data-infinite="#rgrid" data-next="{{ $recommendations->nextPageUrl() }}" data-done="Semua rekomendasi sudah ditampilkan"></div>
 </div></section>
+
+@php($quoteErrors = old('form') === 'quote' && $errors->any())
+<div class="mdl" id="rfq-modal" @unless ($quoteErrors) hidden @endunless>
+@include('quotes._form', ['product' => $product, 'modal' => true])
+</div>
 
 <script type="application/json" id="product-data">@json($productData)</script>
 @endsection

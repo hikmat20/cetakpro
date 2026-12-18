@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Lacak pesanan: pengguna masuk melihat daftar pesanannya; tamu diminta masuk dulu.
-Route::get('/lacak', fn () => redirect()->route(auth()->check() ? 'orders.index' : 'login'))->name('tracking');
+Route::get('/lacak', \App\Http\Controllers\TrackingController::class)->middleware('throttle:30,1')->name('tracking');
 
 Route::post('/webhook/pembayaran', [WebhookController::class, 'payment'])->name('webhook.payment');
 Route::post('/webhook/xendit', [WebhookController::class, 'xendit'])->name('webhook.xendit');
@@ -70,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/akun/sandi', [AccountController::class, 'password'])->middleware('throttle:10,1')->name('account.password');
 });
 
+Route::get('/penawaran', [\App\Http\Controllers\QuoteController::class, 'create'])->name('quotes.create');
+Route::post('/penawaran', [\App\Http\Controllers\QuoteController::class, 'store'])->middleware('throttle:5,1')->name('quotes.store');
+
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
@@ -82,6 +85,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
     Route::post('/tampilan', [Admin\DashboardController::class, 'theme'])->name('theme');
 
+    Route::get('/penawaran', [Admin\QuoteController::class, 'index'])->name('quotes.index');
+    Route::get('/penawaran/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');
+    Route::put('/penawaran/{quote}', [Admin\QuoteController::class, 'update'])->name('quotes.update');
+    Route::get('/penawaran/{quote}/unduh', [Admin\QuoteController::class, 'download'])->name('quotes.download');
+
+    Route::get('/pelanggan', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/pelanggan/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+
     Route::get('/pesanan', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/ekspor', [Admin\OrderController::class, 'export'])->name('orders.export');
     Route::get('/pesanan/{order:number}', [Admin\OrderController::class, 'show'])->name('orders.show');
@@ -93,6 +104,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/pesanan/{order:number}/desain/{item}/unduh', [Admin\OrderController::class, 'download'])->name('orders.download');
 
     Route::middleware('admin:owner')->group(function () {
+        Route::get('/laporan', [Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/laporan/ekspor', [Admin\ReportController::class, 'export'])->name('reports.export');
+
         Route::get('/produk', [Admin\ProductController::class, 'index'])->name('products.index');
         Route::get('/produk/baru', [Admin\ProductController::class, 'create'])->name('products.create');
         Route::post('/produk', [Admin\ProductController::class, 'store'])->name('products.store');

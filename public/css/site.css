@@ -348,3 +348,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prose p,.prose ul,.prose ol{margin:0 0 12px}.prose ul,.prose ol{padding-left:20px}
 .prose blockquote{margin:0 0 18px;padding:10px 14px;border-left:4px solid #E5322D;background:#FFF4F3;border-radius:0 10px 10px 0;font-size:13px}
 .prose blockquote p{margin:0}.prose a{text-decoration:underline}
+.mdl[hidden]{display:none}
+.ostages{list-style:none;margin:4px 0 6px;padding:0;display:flex;overflow-x:auto;gap:0}
+.ostages li{flex:1 0 76px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:11px;color:var(--muted);text-align:center}
+.ostages li::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:3px;background:var(--line)}
+.ostages li:first-child::before{display:none}
+.ostages i{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;background:#fff;border:2px solid var(--line);color:var(--muted)}
+.ostages li.done i{background:#1E4FD8;border-color:#1E4FD8;color:#fff}.ostages li.done::before,.ostages li.cur::before{background:#1E4FD8}
+.ostages li.cur i{border-color:#1E4FD8;color:#1E4FD8}.ostages li.cur{color:var(--ink,#0B1B4D);font-weight:600}

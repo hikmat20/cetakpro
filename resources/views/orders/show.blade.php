@@ -10,6 +10,7 @@
 <section class="sec" style="padding:26px 0 57px"><div class="wrap"><div class="co-main">
 <div class="co-l">
 <section class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h2 style="font-size:18.5px;font-weight:700">Status</h2>@include('orders._status', ['order' => $order])</div>
+@include('partials.order-stages', ['order' => $order])
 <ol class="tl">
 @foreach ($order->logs as $log)
 <li class="done @if ($loop->last) last @endif"><div class="dot"><i style="color:#fff">✓</i>@unless ($loop->last)<s></s>@endunless</div><div class="tx"><b>{{ $log->title }}</b>@if ($log->note)<small>{{ $log->note }}</small>@endif<em>{{ $log->created_at->translatedFormat('j M Y · H.i') }}</em></div></li>

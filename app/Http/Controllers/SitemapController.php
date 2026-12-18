@@ -9,7 +9,7 @@ class SitemapController extends Controller
 {
     public function sitemap()
     {
-        $urls = collect([[route('home'), now()], [route('products.index'), now()]])
+        $urls = collect([[route('home'), now()], [route('products.index'), now()], [route('quotes.create'), null]])
             ->concat(\App\Models\Page::active()->get()->map(fn ($p) => [route('pages.show', $p), $p->updated_at]))
             ->concat(Category::active()->get()->map(fn ($c) => [route('products.index', ['kategori' => $c->slug]), $c->updated_at]))
             ->concat(Product::active()->get()->map(fn ($p) => [route('products.show', $p), $p->updated_at]));
@@ -25,7 +25,7 @@ class SitemapController extends Controller
     public function robots()
     {
         $lines = ['User-agent: *'];
-        foreach (['/admin', '/keranjang', '/checkout', '/pembayaran', '/pesanan', '/masuk', '/webhook', '/mockup'] as $path) {
+        foreach (['/admin', '/keranjang', '/checkout', '/pembayaran', '/pesanan', '/masuk', '/akun', '/lacak', '/lupa-sandi', '/reset-sandi', '/webhook', '/mockup'] as $path) {
             $lines[] = 'Disallow: '.$path;
         }
         $lines[] = 'Sitemap: '.url('/sitemap.xml');

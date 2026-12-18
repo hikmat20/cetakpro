@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-@php($seoRobots = request()->routeIs('home', 'products.index', 'products.show', 'pages.show') && ! request()->filled('q') ? 'index,follow' : 'noindex,follow')
+@php($seoRobots = request()->routeIs('home', 'products.index', 'products.show', 'pages.show', 'quotes.create') && ! request()->filled('q') ? 'index,follow' : 'noindex,follow')
 <title>@yield('title', config('shop.name').' — Digital Printing Online')</title>
 <meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,6 +70,7 @@
 <a href="{{ route('products.index', ['kategori' => 'kemasan']) }}">Kemasan</a></div>
 <div><h4>Bantuan</h4>
 <a href="{{ route('tracking') }}">Lacak Pesanan</a>
+<a href="{{ route('quotes.create') }}">Minta Penawaran</a>
 <a href="{{ route('products.index') }}">Panduan Desain</a>
 <a href="{{ url('/halaman/syarat-ketentuan') }}">Syarat &amp; Ketentuan</a>
 <a href="{{ url('/halaman/kebijakan-privasi') }}">Kebijakan Privasi</a>

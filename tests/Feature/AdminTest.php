@@ -54,7 +54,9 @@ class AdminTest extends TestCase
 
         $this->get('/admin')->assertOk();
         $this->get('/admin/pesanan')->assertOk();
-        foreach (['/admin/produk', '/admin/kategori', '/admin/menu', '/admin/promo', '/admin/halaman', '/admin/seo', '/admin/pengaturan'] as $url) {
+        $this->get('/admin/penawaran')->assertOk();
+        $this->get('/admin/pelanggan')->assertOk();
+        foreach (['/admin/laporan', '/admin/produk', '/admin/kategori', '/admin/menu', '/admin/promo', '/admin/halaman', '/admin/seo', '/admin/pengaturan'] as $url) {
             $this->get($url)->assertForbidden();
         }
     }
@@ -66,7 +68,7 @@ class AdminTest extends TestCase
 
         foreach (['/admin', '/admin/pesanan', '/admin/pesanan/'.$order->number, '/admin/produk', '/admin/produk/baru',
             '/admin/produk/kartu-nama/ubah', '/admin/kategori', '/admin/kategori/banner', '/admin/menu', '/admin/promo',
-            '/admin/seo', '/admin/seo/page/home', '/admin/halaman', '/admin/halaman/baru', '/admin/seo/category/kartu', '/admin/pengaturan'] as $url) {
+            '/admin/seo', '/admin/seo/page/home', '/admin/halaman', '/admin/halaman/baru', '/admin/penawaran', '/admin/pelanggan', '/admin/laporan', '/admin/seo/category/kartu', '/admin/pengaturan'] as $url) {
             $this->get($url)->assertOk();
         }
     }

@@ -211,3 +211,33 @@ document.addEventListener('click', function (e) {
   var say = function (m) { if (!t) return; t.textContent = m; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); };
   try { navigator.clipboard.writeText(v).then(function () { say('Nomor resi disalin'); }, function () { say('Salin manual: ' + v); }); } catch (err) { say('Salin manual: ' + v); }
 });
+
+/* Modal sederhana: [data-open-modal="id"], tombol [data-close-modal], Esc, klik latar */
+(function () {
+  function open(m) {
+    m.hidden = false;
+    var spec = m.querySelector('[data-rfq-spec]'), label = m.querySelector('[data-rfq-label]');
+    if (spec) {
+      var parts = ['#sp-mat', '#sp-fin'].map(function (s) { var el = document.querySelector(s); return el ? el.textContent.trim() : ''; });
+      var qty = document.querySelector('[data-qty].on, .qty .on, #qty .on');
+      if (qty) parts.push(qty.textContent.trim());
+      spec.value = parts.filter(Boolean).join(' · ');
+      if (label && spec.value) label.textContent = label.textContent.split('.')[0] + ' · ' + spec.value + '. Tim kami membalas dalam 1 hari kerja.';
+    }
+    var f = m.querySelector('input:not([type=hidden]):not([tabindex="-1"]),textarea'); if (f) f.focus();
+  }
+  function close(m) { m.hidden = true; }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open-modal]');
+    if (o) { var m = document.getElementById(o.getAttribute('data-open-modal')); if (m) open(m); return; }
+    var c = e.target.closest('[data-close-modal]');
+    if (c) { close(c.closest('.mdl')); return; }
+    if (e.target.classList && e.target.classList.contains('mdl')) close(e.target);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    Array.prototype.forEach.call(document.querySelectorAll('.mdl:not([hidden])'), close);
+  });
+  var auto = document.querySelector('.mdl:not([hidden]) .err');
+  if (auto) { var fld = auto.parentNode.querySelector('input,textarea'); if (fld) fld.focus(); }
+})();

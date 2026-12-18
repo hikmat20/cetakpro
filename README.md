@@ -101,6 +101,14 @@ Tampilan Terang, Gelap, atau Otomatis disimpan per akun admin.
 - Nomor resi tampil dengan tombol salin. Pesanan lunas yang dibatalkan ditandai **perlu refund**; admin mencatat refund setelah dana ditransfer.
 - `/halaman/syarat-ketentuan`, `/halaman/kebijakan-privasi`, `/halaman/tentang`, diubah di **Admin → Halaman Info** (format Markdown sederhana). Isi awalnya **template**: sesuaikan dan periksakan ke ahli hukum sebelum toko dibuka.
 
+### Penawaran, lacak pesanan, pelanggan, laporan
+
+- **Minta penawaran**: tombol di halaman produk (membawa produk dan pilihan bahan/finishing) dan halaman `/penawaran`. Lampiran opsional, ada jebakan bot. Pemilik toko mendapat email; tindak lanjut di **Admin → Penawaran** (status, harga, catatan, balas via WhatsApp).
+- **Lacak pesanan** `/lacak`: tanpa login, cukup nomor pesanan + email. Menampilkan tahap, riwayat, dan resi, tanpa alamat.
+- **Admin → Pelanggan**: total belanja, jumlah pesanan, riwayat, permintaan penawaran. **Admin → Laporan** (khusus pemilik): omzet per periode, harian, produk, kategori, kurir, ekspor CSV. Dihitung dari tanggal bayar; pesanan batal tidak dihitung.
+
+Panduan server (Nginx, Supervisor untuk antrean, cron, backup, checklist `.env` produksi): **[docs/deploy.md](docs/deploy.md)**.
+
 ### SEO
 
 Setiap halaman publik yang diindeks (beranda, semua produk, tiap kategori, tiap produk aktif) dinilai 0–100 dari checklist:

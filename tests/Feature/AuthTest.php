@@ -40,6 +40,6 @@ class AuthTest extends TestCase
     public function test_tamu_diarahkan_ke_masuk_dari_halaman_pesanan(): void
     {
         $this->get('/pesanan')->assertRedirect('/masuk');
-        $this->get('/lacak')->assertRedirect('/masuk');
+        $this->get('/lacak')->assertOk()->assertSee('Lacak pesanan');
     }
 }
