@@ -8,6 +8,7 @@
         ['admin.categories.edit', 'Kategori & Opsi', 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01', $owner, 'admin.categories.*'],
         ['admin.menu.index', 'Menu Navbar', 'M4 6h16M4 12h10M4 18h16', $owner, 'admin.menu.*'],
         ['admin.promos.index', 'Kode Promo', 'M20 12v9H4v-9M2 7h20v5H2zM12 22V7', $owner, 'admin.promos.*'],
+        ['admin.pages.index', 'Halaman Info', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5', $owner, 'admin.pages.*'],
         ['admin.seo.index', 'SEO', 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M8 11l2 2 4-4', $owner, 'admin.seo.*'],
         ['admin.settings.edit', 'Pengaturan', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z', $owner, 'admin.settings.*'],
     ], fn ($n) => $n[3]);

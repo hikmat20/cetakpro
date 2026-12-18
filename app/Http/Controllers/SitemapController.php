@@ -10,6 +10,7 @@ class SitemapController extends Controller
     public function sitemap()
     {
         $urls = collect([[route('home'), now()], [route('products.index'), now()]])
+            ->concat(\App\Models\Page::active()->get()->map(fn ($p) => [route('pages.show', $p), $p->updated_at]))
             ->concat(Category::active()->get()->map(fn ($c) => [route('products.index', ['kategori' => $c->slug]), $c->updated_at]))
             ->concat(Product::active()->get()->map(fn ($p) => [route('products.show', $p), $p->updated_at]));
 

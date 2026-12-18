@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WebhookController;
@@ -43,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pembayaran/{order:number}/simulasi', [PaymentController::class, 'simulate'])->name('payments.simulate');
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order:number}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order:number}/revisi/{item}', [OrderController::class, 'resubmit'])->middleware('throttle:10,1')->name('orders.resubmit');
 });
 
 // Lacak pesanan: pengguna masuk melihat daftar pesanannya; tamu diminta masuk dulu.
@@ -50,6 +54,21 @@ Route::get('/lacak', fn () => redirect()->route(auth()->check() ? 'orders.index'
 
 Route::post('/webhook/pembayaran', [WebhookController::class, 'payment'])->name('webhook.payment');
 Route::post('/webhook/xendit', [WebhookController::class, 'xendit'])->name('webhook.xendit');
+
+Route::get('/halaman/{page}', [PageController::class, 'show'])->name('pages.show');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/lupa-sandi', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/lupa-sandi', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-sandi/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-sandi', [PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/akun', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/akun', [AccountController::class, 'update'])->name('account.update');
+    Route::put('/akun/sandi', [AccountController::class, 'password'])->middleware('throttle:10,1')->name('account.password');
+});
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
@@ -67,6 +86,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/pesanan/ekspor', [Admin\OrderController::class, 'export'])->name('orders.export');
     Route::get('/pesanan/{order:number}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::post('/pesanan/{order:number}/maju', [Admin\OrderController::class, 'advance'])->name('orders.advance');
+    Route::post('/pesanan/{order:number}/refund', [Admin\OrderController::class, 'refund'])->name('orders.refund');
     Route::post('/pesanan/{order:number}/batal', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/pesanan/{order:number}/cek', [Admin\OrderController::class, 'check'])->name('orders.check');
     Route::post('/pesanan/{order:number}/desain/{item}', [Admin\OrderController::class, 'design'])->name('orders.design');
@@ -92,6 +112,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::get('/promo', [Admin\PromoController::class, 'index'])->name('promos.index');
         Route::post('/promo', [Admin\PromoController::class, 'store'])->name('promos.store');
         Route::post('/promo/{promo}/aktif', [Admin\PromoController::class, 'toggle'])->name('promos.toggle');
+
+        Route::get('/halaman', [Admin\PageController::class, 'index'])->name('pages.index');
+        Route::get('/halaman/baru', [Admin\PageController::class, 'create'])->name('pages.create');
+        Route::post('/halaman', [Admin\PageController::class, 'store'])->name('pages.store');
+        Route::get('/halaman/{page}/ubah', [Admin\PageController::class, 'edit'])->name('pages.edit');
+        Route::put('/halaman/{page}', [Admin\PageController::class, 'update'])->name('pages.update');
 
         Route::get('/seo', [Admin\SeoController::class, 'index'])->name('seo.index');
         Route::get('/seo/{type}/{key}', [Admin\SeoController::class, 'edit'])->whereIn('type', ['page', 'category'])->name('seo.edit');

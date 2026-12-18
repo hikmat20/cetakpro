@@ -11,7 +11,7 @@
 @error('email')<div class="err" role="alert">{{ $message }}</div>@enderror</div>
 <div class="f"><label for="password">Kata sandi</label><input class="inp" id="password" name="password" type="password" placeholder="Kata sandi Anda" autocomplete="current-password">
 @error('password')<div class="err" role="alert">{{ $message }}</div>@enderror</div>
-<label class="chk"><input type="checkbox" name="remember" value="1"><span>Ingat saya di perangkat ini</span></label>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="remember" value="1"><span>Ingat saya di perangkat ini</span></label><a href="{{ route('password.request') }}" style="font-size:12.5px">Lupa kata sandi?</a></div>
 <button class="btn btn-blue" type="submit">Masuk</button>
 <div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Belum punya akun? Akun dibuat otomatis saat <a href="{{ route('products.index') }}">checkout pertama</a>.</span></div>
 </form>

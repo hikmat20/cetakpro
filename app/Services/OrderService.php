@@ -242,16 +242,56 @@ class OrderService
         });
     }
 
-    /** Membatalkan pesanan yang belum dikirim. */
+    /** Membatalkan pesanan yang belum dikirim. Pesanan yang sudah dibayar ditandai perlu refund. */
     public function cancel(Order $order, ?string $reason = null): void
     {
         if (in_array($order->status, ['shipped', 'delivered', Order::CANCELLED, Order::EXPIRED], true)) {
             throw ValidationException::withMessages(['status' => 'Pesanan ini tidak bisa dibatalkan.']);
         }
 
-        DB::transaction(function () use ($order, $reason) {
-            $order->update(['status' => Order::CANCELLED]);
-            $this->log($order, Order::CANCELLED, 'Pesanan dibatalkan', $reason);
+        $wasPaid = $order->status !== Order::PENDING;
+
+        DB::transaction(function () use ($order, $reason, $wasPaid) {
+            $order->update(['status' => Order::CANCELLED, 'refund_status' => $wasPaid ? 'pending' : null]);
+            $this->log($order, Order::CANCELLED, 'Pesanan dibatalkan', trim(($reason ?? '').($wasPaid ? ' Dana akan dikembalikan.' : '')) ?: null);
+        });
+
+        Mail::to($order->user)->queue(new \App\Mail\OrderStatusChanged($order->fresh()));
+    }
+
+    /** Admin mencatat bahwa dana sudah dikembalikan ke pelanggan. */
+    public function markRefunded(Order $order, string $note): void
+    {
+        if ($order->refund_status !== 'pending') {
+            throw ValidationException::withMessages(['refund' => 'Pesanan ini tidak menunggu refund.']);
+        }
+
+        DB::transaction(function () use ($order, $note) {
+            $order->update(['refund_status' => 'done', 'refund_note' => $note, 'refunded_at' => now()]);
+            $this->log($order, Order::CANCELLED, 'Dana dikembalikan', $note);
+        });
+    }
+
+    /** Pelanggan mengunggah file revisi untuk item yang diminta revisi. */
+    public function resubmitDesign(OrderItem $item, \Illuminate\Http\UploadedFile $file): void
+    {
+        $order = $item->order;
+
+        if ($order->status !== 'design_check' || $item->design_status !== 'revision') {
+            throw ValidationException::withMessages(['design' => 'File ini tidak sedang diminta revisi.']);
+        }
+
+        $path = $file->store('designs', 'local');
+
+        DB::transaction(function () use ($item, $order, $file, $path) {
+            $item->update([
+                'design_file_path' => $path,
+                'design_file_name' => $file->getClientOriginalName(),
+                'design_status' => 'pending',
+                'design_note' => null,
+                'design_revision' => $item->design_revision + 1,
+            ]);
+            $this->log($order, 'design_check', 'File revisi diunggah', $item->name.' (revisi ke-'.$item->design_revision.')');
         });
     }
 

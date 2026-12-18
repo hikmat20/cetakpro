@@ -7,7 +7,7 @@
 @php
     $tone = fn ($s) => $s >= 80 ? 'ok' : ($s >= 50 ? 'warn' : 'bad');
     $grades = ['all' => 'Semua', 'bad' => 'Perlu perbaikan', 'warn' => 'Cukup', 'ok' => 'Baik'];
-    $types = ['all' => 'Semua jenis', 'page' => 'Halaman', 'category' => 'Kategori', 'product' => 'Produk'];
+    $types = ['all' => 'Semua jenis', 'page' => 'Halaman', 'info' => 'Info', 'category' => 'Kategori', 'product' => 'Produk'];
 @endphp
 <div class="grid g4">
 <div class="card kpi"><small>Skor rata-rata</small><b><span class="seo-score {{ $tone($average) }}">{{ $average }}</span></b><span class="note">{{ $total }} halaman publik</span></div>

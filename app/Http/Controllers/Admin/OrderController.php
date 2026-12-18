@@ -61,6 +61,14 @@ class OrderController extends Controller
         return back()->with('toast', 'Pesanan dibatalkan.');
     }
 
+    public function refund(Request $request, Order $order, OrderService $orders)
+    {
+        $data = $request->validate(['refund_note' => ['required', 'string', 'max:255']], ['refund_note.required' => 'Tulis catatan refund, misalnya bank dan tanggal transfer.']);
+        $orders->markRefunded($order, $data['refund_note']);
+
+        return back()->with('toast', 'Refund dicatat.');
+    }
+
     public function check(Order $order, OrderService $orders)
     {
         $status = $orders->syncWithGateway($order);

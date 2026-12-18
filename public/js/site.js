@@ -202,3 +202,12 @@
   document.addEventListener('click', function (e) { if (!e.target.closest('.um')) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+/* Tombol salin (nomor resi) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]');
+  if (!b) return;
+  var v = b.getAttribute('data-copy'), t = document.getElementById('toast');
+  var say = function (m) { if (!t) return; t.textContent = m; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); };
+  try { navigator.clipboard.writeText(v).then(function () { say('Nomor resi disalin'); }, function () { say('Salin manual: ' + v); }); } catch (err) { say('Salin manual: ' + v); }
+});

@@ -40,6 +40,7 @@ class Order extends Model
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
             'shipped_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 

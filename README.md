@@ -94,6 +94,13 @@ php artisan admin:create staf@toko.id --role=operator               # hanya dash
 
 Tampilan Terang, Gelap, atau Otomatis disimpan per akun admin.
 
+### Akun pelanggan dan halaman info
+
+- `/akun`: ubah nama, email, WhatsApp, dan kata sandi. `/lupa-sandi`: tautan reset dikirim ke email (berlaku 60 menit).
+- Di halaman pesanan, pelanggan mengunggah file revisi bila admin meminta revisi. Status desain kembali "menunggu pemeriksaan".
+- Nomor resi tampil dengan tombol salin. Pesanan lunas yang dibatalkan ditandai **perlu refund**; admin mencatat refund setelah dana ditransfer.
+- `/halaman/syarat-ketentuan`, `/halaman/kebijakan-privasi`, `/halaman/tentang`, diubah di **Admin → Halaman Info** (format Markdown sederhana). Isi awalnya **template**: sesuaikan dan periksakan ke ahli hukum sebelum toko dibuka.
+
 ### SEO
 
 Setiap halaman publik yang diindeks (beranda, semua produk, tiap kategori, tiap produk aktif) dinilai 0–100 dari checklist:

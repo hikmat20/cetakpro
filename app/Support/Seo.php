@@ -19,7 +19,7 @@ class Seo
     public const DESC = [120, 160];
 
     /** Data SEO efektif satu halaman. "auto_*" true bila belum diisi manual dan memakai isian otomatis. */
-    public static function page(string $type, Product|Category|SeoPage|null $model = null, ?string $key = null): array
+    public static function page(string $type, Product|Category|SeoPage|\App\Models\Page|null $model = null, ?string $key = null): array
     {
         $shop = config('shop.name');
 
@@ -43,6 +43,16 @@ class Seo
                 'keyword' => (string) $model->focus_keyword, 'content' => (string) ($model->options['description'] ?? ''),
                 'image' => null, 'image_alt' => null,
                 'edit' => route('admin.seo.edit', ['category', $model->slug]),
+            ],
+            'info' => [
+                'type' => 'info', 'id' => $model->id, 'name' => $model->title, 'group' => 'Info',
+                'url' => route('pages.show', $model), 'slug' => $model->slug,
+                'title' => $model->meta_title ?: $model->title.' — '.$shop, 'auto_title' => blank($model->meta_title),
+                'description' => $model->meta_description ?: Str::limit($model->plainText(), 155, ''),
+                'auto_description' => blank($model->meta_description),
+                'keyword' => (string) $model->focus_keyword, 'content' => $model->plainText(),
+                'image' => null, 'image_alt' => null,
+                'edit' => route('admin.pages.edit', $model),
             ],
             default => self::fixedPage($key, $model),
         };
@@ -71,6 +81,7 @@ class Seo
     {
         $rows = SeoPage::all()->keyBy('key');
         $pages = collect(array_keys(SeoPage::PAGES))->map(fn ($k) => self::page('page', $rows[$k] ?? null, $k))
+            ->concat(\App\Models\Page::active()->get()->map(fn ($p) => self::page('info', $p)))
             ->concat(Category::active()->get()->map(fn ($c) => self::page('category', $c)))
             ->concat(Product::active()->with('category')->orderBy('category_id')->orderBy('sort_order')->get()->map(fn ($p) => self::page('product', $p)));
 
@@ -157,7 +168,7 @@ class Seo
 
         if ($p['content'] !== null) {
             $words = str_word_count(strip_tags($p['content']), 0, 'ÀÁÂÃÄÅàáâãäåÈÉÊËèéêëÌÍÎÏìíîïÒÓÔÕÖòóôõöÙÚÛÜùúûü0123456789');
-            $min = $p['type'] === 'product' ? 80 : 30;
+            $min = in_array($p['type'], ['product', 'info'], true) ? 80 : 30;
             $add('content', 'Isi deskripsi minimal '.$min.' kata', $words >= $min ? 'ok' : ($words >= $min / 2 ? 'warn' : 'bad'), $words.' kata');
         }
 

@@ -17,6 +17,14 @@
 <section class="card"><h2>Status @include('admin._status', ['order' => $order])</h2>
 @if ($closed)
 <p class="note">Pesanan ini {{ mb_strtolower($order->statusLabel()) }}.</p>
+@if ($order->refund_status === 'pending')
+<div class="flash bad">Pelanggan sudah membayar @rupiah($order->total). Kembalikan dananya, lalu catat di sini.</div>
+<form method="post" action="{{ route('admin.orders.refund', $order) }}" class="row2">@csrf
+<input class="inp" name="refund_note" placeholder="Contoh: transfer BCA a.n. Budi, 19 Des" aria-label="Catatan refund" style="flex:1 1 220px;width:auto" required>
+<button class="btn p sm" type="submit">Tandai refund selesai</button></form>
+@elseif ($order->refund_status === 'done')
+<p><span class="st ok">Refund selesai</span> <span class="note">{{ $order->refunded_at?->translatedFormat('j M Y') }} · {{ $order->refund_note }}</span></p>
+@endif
 @elseif ($order->isPending())
 <p class="note">Menunggu pembayaran. Status berubah otomatis saat gateway mengirim konfirmasi.</p>
 <form method="post" action="{{ route('admin.orders.check', $order) }}">@csrf<button class="btn sm" type="submit">Cek status ke gateway</button></form>
@@ -45,7 +53,7 @@
 <div><b style="color:var(--ink)">{{ $item->name }}</b><div class="note">{{ $item->spec }}</div><div class="mt">@rupiah($item->price)</div>@if ($item->note)<div class="note mt">Catatan: {{ $item->note }}</div>@endif</div>
 <div>
 @if ($item->design_file_path)
-<div class="art">{{ $item->design_file_name }}</div>
+<div class="art">{{ $item->design_file_name }}@if ($item->design_revision)<br>revisi ke-{{ $item->design_revision }}@endif</div>
 @else
 <div class="art">Tanpa file desain</div>
 @endif

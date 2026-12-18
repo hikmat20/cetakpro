@@ -38,6 +38,14 @@ class AppServiceProvider extends ServiceProvider
     {
         self::applySettings();
 
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(fn ($user, string $token) => (new \Illuminate\Notifications\Messages\MailMessage)
+            ->subject('Buat kata sandi baru — '.config('shop.name'))
+            ->greeting('Halo, '.$user->name)
+            ->line('Kami menerima permintaan untuk membuat kata sandi baru akun Anda.')
+            ->action('Buat Kata Sandi Baru', route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->line('Tautan berlaku 60 menit. Abaikan email ini bila Anda tidak memintanya.')
+            ->salutation('Salam, '.config('shop.name')));
+
         // @rupiah($angka) -> "Rp 45.000"
         Blade::directive('rupiah', fn (string $expression) => "<?php echo \\App\\Support\\Format::rupiah($expression); ?>");
 

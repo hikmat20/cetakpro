@@ -80,7 +80,7 @@
 </div>
 <label class="chk"><input type="checkbox" id="same"><span>Gunakan nama dan WhatsApp ini sebagai data penerima</span></label>
 @endauth
-<label class="chk"><input type="checkbox" id="agree" name="agree" value="1" @checked(old('agree'))><span>Saya setuju dengan Syarat &amp; Ketentuan dan Kebijakan Privasi CetakPro.</span></label>
+<label class="chk"><input type="checkbox" id="agree" name="agree" value="1" @checked(old('agree'))><span>Saya setuju dengan <a href="{{ url('/halaman/syarat-ketentuan') }}" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a> dan <a href="{{ url('/halaman/kebijakan-privasi') }}" target="_blank" rel="noopener">Kebijakan Privasi</a> {{ config('shop.name') }}.</span></label>
 @error('agree')<div class="err" role="alert">{{ $message }}</div>@enderror
 </section>
 

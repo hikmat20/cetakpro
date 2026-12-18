@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(CatalogSeeder::class);
+        $this->call([CatalogSeeder::class, PageSeeder::class]);
 
         // Akun admin untuk mencoba di lokal. Di server buat dengan: php artisan admin:create
         if (! app()->isProduction()) {
