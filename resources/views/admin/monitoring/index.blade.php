@@ -18,16 +18,16 @@
 <div class="grid g4">
 <div class="card kpi"><small>Kondisi server</small><b><span class="st {{ $tone($h['level']) }}" style="font-size:13px;padding:3px 12px">{{ $h['level'] === 'ok' ? 'Semua baik' : $h['problems'].' perlu dicek' }}</span></b><a class="note" href="{{ route('admin.monitoring.index', ['tab' => 'internal']) }}#server">Lihat rincian</a></div>
 <div class="card kpi"><small>Disk</small>
-@if ($h['disk'])<b>{{ $h['disk']['pct'] }}% terpakai</b><div class="meter" aria-hidden="true"><i class="{{ $h['disk']['level'] }}" style="width:{{ $h['disk']['pct'] }}%"></i></div><span class="note">{{ $h['disk']['value'] }}</span>
+@if ($h['disk'])<b>{{ $h['disk']['pct'] }}% <span class="note" style="font-size:12px;font-weight:400">terpakai</span></b><div class="meter" aria-hidden="true"><i class="{{ $h['disk']['level'] }}" style="width:{{ $h['disk']['pct'] }}%"></i></div><span class="note">{{ $h['disk']['value'] }}</span>
 @else<b>-</b><span class="note">Tidak terbaca</span>@endif
 </div>
-<div class="card kpi"><small>Antrean</small><b>{{ $h['queue']['value'] ?? '-' }}</b><span class="note">{{ $failed ? $failed['value'].' tugas gagal' : ($h['queue']['note'] ?? '') }}</span></div>
+<div class="card kpi"><small>Antrean</small><b>{{ $h['queue']['pending'] ?? ($h['queue']['value'] ?? '-') }}</b><span class="note">{{ implode(' · ', array_filter([isset($h['queue']['pending']) ? 'tugas menunggu' : 'tanpa worker', $failed ? $failed['value'].' gagal' : null])) }}</span></div>
 <div class="card kpi"><small>Error terakhir</small><b><span class="st {{ $tone($h['error']['level']) }}" style="font-size:13px;padding:3px 12px">{{ $h['error']['value'] }}</span></b><span class="note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block" title="{{ $h['error']['note'] }}">{{ $h['error']['note'] ?: 'Log bersih' }}</span></div>
 </div>
 
 <nav class="mtabs" aria-label="Sumber data">
-<a class="@if ($tab === 'cloudflare') on @endif" href="{{ route('admin.monitoring.index', ['tab' => 'cloudflare']) }}" @if ($tab === 'cloudflare') aria-current="page" @endif>Cloudflare</a>
-<a class="@if ($tab === 'internal') on @endif" href="{{ route('admin.monitoring.index', ['tab' => 'internal']) }}" @if ($tab === 'internal') aria-current="page" @endif>Catatan sendiri &amp; server</a>
+<a class="@if ($tab === 'cloudflare') on @endif" href="{{ route('admin.monitoring.index', ['tab' => 'cloudflare']) }}" @if ($tab === 'cloudflare') aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20 11.5a3.8 3.8 0 0 1-2.5 7.5z"/></svg><span>Cloudflare</span></a>
+<a class="@if ($tab === 'internal') on @endif" href="{{ route('admin.monitoring.index', ['tab' => 'internal']) }}" @if ($tab === 'internal') aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01"/></svg><span><span class="mt-long">Catatan sendiri &amp; server</span><span class="mt-short">Catatan &amp; server</span></span></a>
 </nav>
 
 <nav class="tabs" aria-label="Rentang waktu">

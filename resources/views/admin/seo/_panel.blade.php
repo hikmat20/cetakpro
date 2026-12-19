@@ -15,5 +15,5 @@
 <p class="note">Poin berubah saat Anda mengetik. Keunikan judul dan gambar dicek ulang saat disimpan.</p>
 </section>
 @once
-@push('scripts')<script src="{{ asset('js/admin-seo.js') }}" defer></script>@endpush
+@push('scripts')<script src="{{ \App\Support\Asset::url('js/admin-seo.js') }}" defer></script>@endpush
 @endonce

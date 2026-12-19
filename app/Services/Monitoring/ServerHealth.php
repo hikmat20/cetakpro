@@ -88,7 +88,7 @@ class ServerHealth
         $age = $oldest ? now()->timestamp - (int) $oldest : 0;
 
         return $this->row('queue', 'Antrean', $pending.' menunggu', $age > 600 ? 'bad' : ($pending > 50 ? 'warn' : 'ok'),
-            $age > 600 ? 'Tugas tertua menunggu '.\App\Support\Format::duration($age).'. Worker antrean kemungkinan mati.' : 'Diproses oleh container queue.');
+            $age > 600 ? 'Tugas tertua menunggu '.\App\Support\Format::duration($age).'. Worker antrean kemungkinan mati.' : 'Diproses oleh container queue.', ['pending' => $pending]);
     }
 
     private function failedJobs(): ?array

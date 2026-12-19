@@ -8,7 +8,7 @@
 <title>@yield('title', config('shop.name').' — Digital Printing Online')</title>
 <meta name="description" content="@yield('description', 'Cetak kartu nama, banner, stiker, kaos, hingga kemasan secara online. Upload desain, bayar, dan lacak pesanan sampai tiba.')">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/site.css') }}">
 <meta name="robots" content="@yield('robots', $seoRobots)">
 <link rel="canonical" href="@yield('canonical', url()->current())">
 <meta property="og:site_name" content="{{ config('shop.name') }}">
@@ -81,7 +81,7 @@
 
 <div id="toast" role="status" aria-live="polite" @if (session('toast')) class="show" @endif>{!! session('toast') !!}</div>
 
-<script src="{{ asset('js/site.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/site.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

@@ -28,7 +28,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>@yield('title') — Admin {{ config('shop.name') }}</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/admin.css') }}">
 </head>
 <body>
 <div class="app">
@@ -59,7 +59,7 @@
 // Pilihan di browser dipakai bila ada, supaya tidak berkedip; akun menyimpan pilihan yang sama.
 try { var t = localStorage.getItem('cp-admin-theme'); if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
-<script src="{{ asset('js/admin.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/admin.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

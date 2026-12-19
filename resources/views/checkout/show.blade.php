@@ -103,5 +103,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/checkout.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/checkout.js') }}" defer></script>
 @endpush
