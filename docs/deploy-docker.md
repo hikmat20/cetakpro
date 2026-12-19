@@ -16,7 +16,7 @@ Service di `docker-compose.yml`:
 
 | Service     | Fungsi                                              |
 |-------------|-----------------------------------------------------|
-| `app`       | Web CetakPro (Apache + PHP 8.5), port `127.0.0.1:8080` |
+| `app`       | Web CetakPro (Apache + PHP 8.5), port `127.0.0.1:8080` (di server rumah: 8090) |
 | `queue`     | Worker antrean (`queue:work`)                       |
 | `scheduler` | `schedule:work` (kedaluwarsa pesanan tiap 5 menit)  |
 | `db`        | MySQL 8.4, data tersimpan di volume `dbdata`        |
@@ -146,6 +146,59 @@ Halaman **Monitoring** di `/admin/monitoring` langsung mencatat kunjungan sendir
 
 Angka Cloudflare otomatis disaring ke hostname di `APP_URL`, jadi subdomain lain di domain yang sama tidak ikut terhitung.
 
+## 10. Email (Brevo SMTP)
+
+Konfirmasi pesanan, perubahan status, reset kata sandi, dan notifikasi penawaran dikirim lewat antrean (container `queue`). Selama `MAIL_MAILER=log`, email hanya ditulis ke log.
+
+1. Di Brevo: **Senders, Domains & Dedicated IPs → Domains**, pastikan domain toko terverifikasi (record DKIM/DMARC di Cloudflare harus **DNS only**, awan abu-abu).
+2. Di Brevo: **SMTP & API → SMTP**, salin *SMTP login* dan buat *SMTP key*.
+3. Isi `.env`:
+   ```dotenv
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp-relay.brevo.com
+   MAIL_PORT=587
+   MAIL_USERNAME=smtp-login-dari-brevo
+   MAIL_PASSWORD=smtp-key-dari-brevo
+   MAIL_FROM_ADDRESS="halo@hikmat.web.id"
+   MAIL_FROM_NAME="CetakPro"
+   ```
+4. `docker compose up -d --force-recreate app queue scheduler`
+5. Uji: `docker compose exec app php artisan mail:test email-kamu@gmail.com`
+
+Halaman Monitoring menandai **Email** sebagai *Perhatian* selama mailer masih `log` atau alamat pengirim masih contoh.
+
+## 11. Penyimpanan file dan batas upload
+
+- Seluruh folder `storage` ada di volume `cetakpro_storage`: desain pelanggan, lampiran penawaran, gambar produk yang diunggah dari admin (`storage/app/public/produk`, tampil di `/storage/produk/...`), log, dan sesi. Volume ini dipakai bersama `app`, `queue`, dan `scheduler`, dan **tidak hilang** saat `docker compose up -d --build`.
+- Gambar contoh bawaan repo tetap di `public/images/produk`.
+- Batas upload diatur di `docker/php.ini`: file 50 MB, isian form 55 MB. File lebih besar ditolak dengan pesan "File terlalu besar. Maksimal 50 MB per unggahan."
+- **Jangan** jalankan `docker compose down -v`: opsi `-v` menghapus volume database dan storage.
+
+### Pindah dari versi lama (sekali saja)
+
+Versi sebelumnya hanya menyimpan `storage/app/public` di volume `cetakpro_uploads`. Desain pelanggan dan gambar produk unggahan admin masih di dalam container. Kalau sudah sempat ada unggahan, amankan dulu sebelum update:
+
+```bash
+cd /var/www/cetakpro
+docker compose cp app:/var/www/html/storage/app/private ./_lama-private
+docker compose cp app:/var/www/html/public/images/produk ./_lama-produk
+
+git pull
+docker compose up -d --build
+
+# Kembalikan desain pelanggan dan lampiran penawaran
+docker compose cp ./_lama-private/. app:/var/www/html/storage/app/private/
+# Gambar unggahan admin (yang bukan gambar contoh bawaan repo) dipindah ke storage
+for f in ./_lama-produk/*; do n=$(basename "$f"); [ -e "public/images/produk/$n" ] || docker compose cp "$f" app:/var/www/html/storage/app/public/produk/; done
+docker compose exec app chown -R www-data:www-data storage
+
+# Cek situs dan panel admin, lalu bersihkan
+rm -rf ./_lama-private ./_lama-produk
+docker volume rm cetakpro_uploads
+```
+
+Kalau belum pernah ada unggahan, cukup `git pull` dan `docker compose up -d --build`, lalu `docker volume rm cetakpro_uploads`.
+
 ## Update aplikasi
 
 ```bash
@@ -161,8 +214,8 @@ docker compose exec app php artisan migrate --force
 # Database
 docker compose exec db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" cetakpro' > backup-$(date +%F).sql
 
-# File upload (volume uploads)
-docker run --rm -v cetakpro_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads-$(date +%F).tar.gz -C /data .
+# Storage: desain pelanggan, gambar produk, log (volume storage)
+docker run --rm -v cetakpro_storage:/data -v "$PWD":/backup alpine tar czf /backup/storage-$(date +%F).tar.gz -C /data app
 ```
 
 Simpan salinan backup di luar server rumah (mis. Google Drive atau disk lain), karena kalau server rusak, backup di server ikut hilang.

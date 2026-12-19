@@ -31,6 +31,7 @@ class ServerHealth
             $this->lastError(),
             $this->app(),
             $this->payments(),
+            $this->mail(),
         ]));
     }
 
@@ -230,6 +231,21 @@ class ServerHealth
         return $this->row('payments', 'Pembayaran & ongkir', "{$gateway} · {$shipping}",
             $gateway === 'simulated' && app()->environment('production') ? 'warn' : 'info',
             $gateway === 'simulated' ? 'Pembayaran masih simulasi. Belum bisa menerima uang sungguhan.' : null);
+    }
+
+    private function mail(): array
+    {
+        $mailer = config('mail.default');
+        $from = (string) config('mail.from.address');
+        $prod = app()->environment('production');
+        $note = match (true) {
+            $mailer === 'log' => 'Email hanya ditulis ke log, belum terkirim ke pelanggan. Atur MAIL_* (mis. Brevo SMTP), lalu uji: php artisan mail:test email@anda.com',
+            str_ends_with($from, '@example.com') => 'MAIL_FROM_ADDRESS masih contoh. Gunakan alamat di domain toko.',
+            default => 'Dari '.$from,
+        };
+        $bad = $mailer === 'log' || str_ends_with($from, '@example.com');
+
+        return $this->row('mail', 'Email', $mailer.($mailer === 'smtp' ? ' · '.config('mail.mailers.smtp.host') : ''), $bad ? ($prod ? 'warn' : 'info') : 'ok', $note);
     }
 
     private function row(string $key, string $label, string $value, string $level, ?string $note = null, array $extra = []): array

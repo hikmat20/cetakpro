@@ -29,4 +29,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // File melebihi post_max_size: PHP membuang seluruh isian form. Kembalikan
+        // pengunjung ke halaman sebelumnya dengan pesan yang jelas, bukan error 413.
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'File terlalu besar. Maksimal 50 MB.'], 413);
+            }
+
+            return back()->withErrors(['file' => 'File terlalu besar. Maksimal 50 MB per unggahan.', 'design' => 'File terlalu besar. Maksimal 50 MB per unggahan.']);
+        });
     })->create();

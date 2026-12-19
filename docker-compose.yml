@@ -5,8 +5,11 @@ x-app: &app
   environment:
     DB_HOST: db
     DB_PORT: 3306
+  # Seluruh storage (desain pelanggan, file penawaran, gambar produk, log, sesi)
+  # disimpan di volume, dipakai bersama app/queue/scheduler, dan tidak hilang
+  # saat container dibuat ulang (git pull + docker compose up -d --build).
   volumes:
-    - uploads:/var/www/html/storage/app/public
+    - storage:/var/www/html/storage
   depends_on:
     db:
       condition: service_healthy
@@ -54,4 +57,4 @@ services:
 
 volumes:
   dbdata:
-  uploads:
+  storage:

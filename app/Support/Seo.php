@@ -173,7 +173,7 @@ class Seo
         }
 
         if ($p['type'] === 'product') {
-            $exists = $p['image'] && is_file(public_path('images/produk/'.$p['image']));
+            $exists = ProductImage::exists($p['image']);
             $add('image', 'Gambar produk ada dan punya teks alt', $exists ? 'ok' : 'bad', $exists ? 'Alt: '.$p['image_alt'] : 'File gambar tidak ditemukan');
         }
 

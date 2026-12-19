@@ -21,6 +21,6 @@ class OrderItem extends Model
 
     public function imageUrl(): string
     {
-        return asset('images/produk/'.$this->image);
+        return \App\Support\ProductImage::url($this->image);
     }
 }

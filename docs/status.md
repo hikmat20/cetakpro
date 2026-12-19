@@ -16,13 +16,14 @@ Baca dulu: `README.md` (fitur dan cara menjalankan), `docs/rencana-teknis.md` (k
 - Panel admin Blade `/admin` (pemilik/operator): dashboard, pesanan (desain, status, resi, batal, refund, CSV), penawaran, pelanggan, laporan, produk, kategori, menu, promo, halaman info, SEO, pengaturan, tampilan terang/gelap.
 - SEO: meta per halaman, skor + checklist (server `App\Support\Seo` dan JS `public/js/admin-seo.js` harus sama), sitemap, robots, canonical, OG, JSON-LD.
 - Pelanggan: unggah file revisi, resi, akun, lupa sandi, lacak tanpa login, minta penawaran.
+- File: seluruh `storage` di volume Docker `cetakpro_storage`; gambar produk unggahan admin di disk `public` (`storage/app/public/produk`) lewat `App\Support\ProductImage`, gambar contoh di `public/images/produk`. Batas upload 50 MB (`docker/php.ini`).
 - Monitoring `/admin/monitoring`: tab Cloudflare (GraphQL Analytics + status tunnel) dan tab catatan sendiri (`page_views`, anonim) + kondisi server. Lihat README bagian Monitoring.
 - Deploy: Docker (PHP 8.5) + Cloudflare Tunnel di server rumah, `docs/deploy-docker.md`. Produksi berjalan di `https://cetakpro.hikmat.web.id` (port host 8090).
 - Mockup HTML: `design/mockup` (toko), `design/admin/index.html` (admin).
 
 ## Tes
 
-19 Desember 2026: **96 tes lolos** (termasuk `MonitoringTest`). Sebelumnya 18 Desember: 84 tes. Alur keranjang → checkout tamu → bayar (simulasi) → pesanan, dan semua halaman admin, sudah dicoba di browser tanpa error. `composer.lock` ikut di repo.
+19 Desember 2026: **101 tes lolos** (termasuk `MonitoringTest`). Sebelumnya 18 Desember: 84 tes. Alur keranjang → checkout tamu → bayar (simulasi) → pesanan, dan semua halaman admin, sudah dicoba di browser tanpa error. `composer.lock` ikut di repo.
 
 Catatan cache: jangan simpan objek (mis. Carbon) di cache; `cache.serializable_classes` = false sehingga objek terbaca sebagai incomplete object. Simpan teks/angka.
 
@@ -34,7 +35,7 @@ Catatan Blade: jangan pakai `@php(...)` satu baris di file yang juga punya blok 
 - Placeholder `[EMAIL TOKO]` dan `[ALAMAT TOKO]` di footer `resources/views/layouts/app.blade.php`.
 - API key Xendit dan RajaOngkir belum ada; integrasi baru diuji dengan `Http::fake`.
 - Tes mockup jsdom lama punya 3 ekspektasi usang (jumlah produk 12, sekarang 48).
-- Gambar produk unggahan disimpan di `public/images/produk` (cukup untuk satu server).
+- Email produksi belum diatur (masih `MAIL_MAILER=log`); panduan Brevo di `docs/deploy-docker.md` bagian 10.
 
 ## Cara kerja dengan Claude
 

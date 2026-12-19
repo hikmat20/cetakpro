@@ -10,6 +10,7 @@ RUN a2enmod rewrite \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-cetakpro.ini"
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
@@ -22,7 +23,7 @@ COPY . .
 
 RUN composer dump-autoload --no-dev --optimize --no-interaction \
  && php artisan package:discover --ansi \
- && mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+ && mkdir -p storage/app/private storage/app/public/produk storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && ln -sfn ../storage/app/public public/storage \
  && chown -R www-data:www-data storage bootstrap/cache
 

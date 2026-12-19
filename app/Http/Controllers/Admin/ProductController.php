@@ -99,10 +99,8 @@ class ProductController extends Controller
         ], ['name' => 'Nama', 'price' => 'Harga', 'image' => 'Gambar', 'category_id' => 'Kategori']);
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $name = $data['slug'].'-'.Str::lower(Str::random(6)).'.'.$file->extension();
-            $file->move(public_path('images/produk'), $name);
-            $data['image'] = $name;
+            // Disimpan di storage (volume Docker), bukan di public/, agar tidak hilang saat update.
+            $data['image'] = \App\Support\ProductImage::store($request->file('image'), $data['slug']);
         } else {
             unset($data['image']);
         }
