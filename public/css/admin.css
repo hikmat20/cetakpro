@@ -98,3 +98,10 @@ label.l{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin
 .cnt{font-weight:400;color:var(--muted);margin-left:4px}
 .seo-panel{position:sticky;top:76px}
 @media (max-width:1000px){.seo-panel{position:static}}
+/* Monitoring */
+.mtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 12px;overflow-x:auto}
+.mtabs a{display:flex;align-items:center;min-height:40px;padding:8px 14px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.mtabs a.on{color:var(--ink);border-bottom-color:var(--blue)}.mtabs a:hover{color:var(--ink)}
+.meter{height:6px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.meter i{display:block;height:100%;border-radius:4px;background:var(--blue)}
+.meter i.warn{background:#D99A00}.meter i.bad{background:var(--bad)}
+.chart .lbl{display:block;height:14px;line-height:14px;font-size:11px;white-space:nowrap;align-self:flex-start}

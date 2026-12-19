@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Webhook payment gateway dipanggil dari server mereka, bukan dari browser.
         $middleware->validateCsrfTokens(except: ['webhook/*']);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+
+        // Catatan kunjungan untuk halaman Monitoring (tab "Catatan sendiri").
+        // Global (bukan grup web) agar halaman 404 tanpa route juga tercatat.
+        $middleware->append(\App\Http\Middleware\RecordPageView::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

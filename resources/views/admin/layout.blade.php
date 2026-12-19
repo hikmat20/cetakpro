@@ -7,6 +7,7 @@
         ['admin.quotes.index', 'Penawaran', 'M4 4h16v12H5.2L4 17.2zM8 9h8M8 12h5', true, 'admin.quotes.*'],
         ['admin.customers.index', 'Pelanggan', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', true, 'admin.customers.*'],
         ['admin.reports.index', 'Laporan', 'M3 3v18h18M7 15l4-4 3 3 5-6', $owner, 'admin.reports.*'],
+        ['admin.monitoring.index', 'Monitoring', 'M22 12h-4l-3 9L9 3l-3 9H2', $owner, 'admin.monitoring.*'],
         ['admin.products.index', 'Produk', 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', $owner, 'admin.products.*'],
         ['admin.categories.edit', 'Kategori & Opsi', 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01', $owner, 'admin.categories.*'],
         ['admin.menu.index', 'Menu Navbar', 'M4 6h16M4 12h10M4 18h16', $owner, 'admin.menu.*'],

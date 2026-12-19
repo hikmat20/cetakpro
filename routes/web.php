@@ -107,6 +107,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::get('/laporan', [Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/laporan/ekspor', [Admin\ReportController::class, 'export'])->name('reports.export');
 
+        Route::get('/monitoring', [Admin\MonitoringController::class, 'index'])->name('monitoring.index');
+        Route::post('/monitoring/muat-ulang', [Admin\MonitoringController::class, 'refresh'])->name('monitoring.refresh');
+
         Route::get('/produk', [Admin\ProductController::class, 'index'])->name('products.index');
         Route::get('/produk/baru', [Admin\ProductController::class, 'create'])->name('products.create');
         Route::post('/produk', [Admin\ProductController::class, 'store'])->name('products.store');

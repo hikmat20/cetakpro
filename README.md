@@ -144,6 +144,26 @@ Menu navbar dibaca dari tabel `menu_items`, kartu kategori beranda dari `home_ti
 
 > Setelah `composer install` pertama, **commit `composer.lock`** (repo ini belum menyertakannya) agar versi paket di server sama persis dengan di lokal.
 
+## Monitoring (panel admin)
+
+Menu **Monitoring** (`/admin/monitoring`, khusus pemilik) punya ringkasan kondisi di atas dan dua tab:
+
+- **Cloudflare**: request, kunjungan, bandwidth, persentase cache, error 4xx/5xx, grafik per jam/hari, halaman, negara, status respons, dan status tunnel. Sumbernya Cloudflare GraphQL Analytics (dataset adaptif, 30 hari di semua paket) dan REST API tunnel, disaring ke hostname toko (`APP_URL`). Hasil di-cache 10 menit; tombol **Muat ulang data** mengosongkan cache.
+- **Catatan sendiri & server**: kunjungan yang direkam aplikasi (`App\Http\Middleware\RecordPageView`, tabel `page_views`): tampilan, pengunjung unik per hari, konversi ke pesanan, waktu proses, halaman terpopuler, paling lambat, 404, sumber, kampanye `utm_source`, perangkat, negara. Di bawahnya tabel kondisi server: database, antrean, tugas gagal, scheduler, disk, memori, beban CPU, lama menyala, ukuran unggahan, error terakhir di log, konfigurasi aplikasi, dan mode pembayaran.
+
+Privasi: IP dan user agent **tidak disimpan**. Kolom `visitor` adalah hash yang berganti tiap hari (tanggal + IP + user agent + `APP_KEY`), jadi orang tidak bisa dilacak dari hari ke hari. Kunjungan admin, bot, AJAX, prefetch, checkout, dan webhook tidak dicatat. Data lebih dari `TRAFFIC_RETENTION_DAYS` (default 90) dihapus tiap malam oleh `traffic:prune`. Matikan pencatatan dengan `TRAFFIC_TRACKING=false`.
+
+Mengaktifkan tab Cloudflare: buat API token (My Profile → API Tokens → Custom token) dengan izin **Zone · Analytics · Read** (zone toko) dan **Account · Cloudflare Tunnel · Read**, lalu isi:
+
+```dotenv
+CLOUDFLARE_API_TOKEN=...
+CLOUDFLARE_ZONE_ID=...      # Overview domain, kolom kanan
+CLOUDFLARE_ACCOUNT_ID=...   # Overview domain, kolom kanan
+CLOUDFLARE_TUNNEL_ID=...    # halaman tunnel
+```
+
+Scheduler menulis detak tiap menit ke cache (`monitor:scheduler`); bila lebih dari 3 menit tidak ada detak, Monitoring menandainya **Masalah**.
+
 ## Mockup
 
 Mockup panel admin (Blade nanti): `design/admin/index.html`, satu file HTML, buka langsung di browser.

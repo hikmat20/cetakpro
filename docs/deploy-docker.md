@@ -129,6 +129,23 @@ Jangan biarkan panel admin hanya dilindungi password. Gunakan **Cloudflare Acces
 
 Cara ini lebih sederhana daripada aturan Nginx di Tailscale, karena tidak perlu mengubah Apache atau aturan firewall. Tailscale tetap bisa dipakai untuk SSH ke server.
 
+## 9. Monitoring di panel admin
+
+Halaman **Monitoring** di `/admin/monitoring` langsung mencatat kunjungan sendiri setelah `migrate`. Untuk tab Cloudflare:
+
+1. Cloudflare → **My Profile → API Tokens → Create Token → Custom token**.
+2. Izin: **Zone · Analytics · Read** (zone `hikmat.web.id`) dan **Account · Cloudflare Tunnel · Read**.
+3. Tambahkan ke `.env`:
+   ```dotenv
+   CLOUDFLARE_API_TOKEN=token-baca-saja
+   CLOUDFLARE_ZONE_ID=...     # Overview domain, kolom kanan bawah
+   CLOUDFLARE_ACCOUNT_ID=...  # Overview domain, kolom kanan bawah
+   CLOUDFLARE_TUNNEL_ID=...   # ID di halaman tunnel cetakpro-tunnel
+   ```
+4. `docker compose up -d --force-recreate app queue scheduler`
+
+Angka Cloudflare otomatis disaring ke hostname di `APP_URL`, jadi subdomain lain di domain yang sama tidak ikut terhitung.
+
 ## Update aplikasi
 
 ```bash

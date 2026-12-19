@@ -72,4 +72,27 @@ return [
     ],
     'simulate_payment' => (bool) env('SIMULATE_PAYMENT', env('APP_ENV') !== 'production'),
     'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+
+    /*
+     * Monitoring. "traffic" adalah catatan kunjungan buatan sendiri (tab "Catatan
+     * sendiri"); data disimpan anonim dan dihapus setelah retention_days hari.
+     */
+    'traffic' => [
+        'enabled' => (bool) env('TRAFFIC_TRACKING', true),
+        'retention_days' => (int) env('TRAFFIC_RETENTION_DAYS', 90),
+    ],
+
+    /*
+     * Cloudflare (tab "Cloudflare" di Monitoring). Token cukup izin baca:
+     * Zone > Analytics > Read, dan (opsional) Account > Cloudflare Tunnel > Read.
+     * hostname default diambil dari APP_URL, supaya angka hanya untuk subdomain toko.
+     */
+    'cloudflare' => [
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'zone_id' => env('CLOUDFLARE_ZONE_ID'),
+        'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
+        'tunnel_id' => env('CLOUDFLARE_TUNNEL_ID'),
+        'hostname' => env('CLOUDFLARE_HOSTNAME', parse_url((string) env('APP_URL'), PHP_URL_HOST)),
+        'base_url' => env('CLOUDFLARE_API_URL', 'https://api.cloudflare.com/client/v4'),
+    ],
 ];
