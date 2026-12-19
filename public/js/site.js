@@ -27,6 +27,50 @@
     });
   }
 
+  /* ----- Slider harga dua ujung (daftar produk). Paling kiri = tanpa minimum, paling kanan = tanpa batas. ----- */
+  $$('[data-price-range]').forEach(function (box) {
+    var lo = $('[data-lo]', box), hi = $('[data-hi]', box), out = $('output', box), form = box.closest('form');
+    if (!lo || !hi || !form) return;
+    var cap = +hi.max;
+    function label() {
+      var a = +lo.value, b = +hi.value;
+      out.textContent = (a === 0 && b >= cap) ? 'Semua harga' : rupiah(a) + ' – ' + (b >= cap ? 'tanpa batas' : rupiah(b));
+    }
+    function clamp(which) {
+      if (+lo.value > +hi.value) { if (which === 'lo') lo.value = hi.value; else hi.value = lo.value; }
+      label();
+    }
+    function send() {
+      form.elements.min.value = +lo.value > 0 ? lo.value : '';
+      form.elements.max.value = +hi.value < cap ? hi.value : '';
+      // Kolom kosong tidak ikut dikirim, supaya alamat tetap bersih.
+      Array.prototype.forEach.call(form.elements, function (el) { if (el.name && el.value === '') el.disabled = true; });
+      form.submit();
+    }
+    lo.addEventListener('input', function () { clamp('lo'); });
+    hi.addEventListener('input', function () { clamp('hi'); });
+    lo.addEventListener('change', send);
+    hi.addEventListener('change', send);
+    if (form.elements.urut) form.elements.urut.addEventListener('change', send);
+    label();
+  });
+
+  /* ----- Tampilkan / sembunyikan kata sandi ----- */
+  var EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  var EYE_OFF = '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+  $$('[data-pw-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = document.getElementById(b.getAttribute('data-pw-toggle'));
+      if (!i) return;
+      var show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', show);
+      b.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      $('svg', b).innerHTML = show ? EYE_OFF : EYE;
+      i.focus();
+    });
+  });
+
   /* ----- Infinite load: <div class="sent" data-infinite="#grid" data-next="url" data-done="teks"> ----- */
   $$('[data-infinite]').forEach(function (sent) {
     var grid = $(sent.getAttribute('data-infinite'));

@@ -123,7 +123,7 @@
 
 <section class="sec"><div class="wrap">
 <div class="sec-h"><div><h2>Rekomendasi untuk Anda</h2><p>Produk lain yang sering dipesan bersama.</p></div><a class="more" href="{{ route('products.index') }}">Lihat semua →</a></div>
-<div class="pgrid" id="rgrid">@include('partials.product-cards', ['products' => $recommendations])</div>
+<div class="grid g2" id="rgrid">@include('partials.product-cards', ['products' => $recommendations])</div>
 <div class="sent" id="rsent" role="status" aria-live="polite" data-infinite="#rgrid" data-next="{{ $recommendations->nextPageUrl() }}" data-done="Semua rekomendasi sudah ditampilkan"></div>
 </div></section>
 
